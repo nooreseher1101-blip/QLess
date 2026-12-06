@@ -1,0 +1,237 @@
+﻿:root {
+    --dark-navy: #0B1F33;
+    --primary-navy: #17365D;
+    --secondary-blue: #456789;
+    --light-bg: #F3F5F8;
+    --text-dark: #263238;
+    --text-muted: #6C757D;
+    --sidebar-width: 250px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--light-bg);
+    color: var(--text-dark);
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: var(--dark-navy);
+    padding: 25px 17px;
+    z-index: 1000;
+    overflow-y: auto;
+}
+
+.brand {
+    color: white;
+    font-size: 26px;
+    font-weight: 800;
+    text-decoration: none;
+    display: block;
+    padding: 0 12px 30px;
+    border-bottom: 1px solid #29445F;
+}
+
+    .brand i {
+        color: #AFC8E8;
+        margin-right: 7px;
+    }
+
+.sidebar-label {
+    color: #8295AA;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin: 28px 12px 12px;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+}
+
+    .sidebar-menu li {
+        margin-bottom: 6px;
+    }
+
+    .sidebar-menu a {
+        display: flex;
+        align-items: center;
+        color: #C2CEDA;
+        text-decoration: none;
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        transition: 0.3s;
+    }
+
+        .sidebar-menu a i {
+            font-size: 17px;
+            margin-right: 13px;
+            width: 20px;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: var(--primary-navy);
+            color: white;
+        }
+
+        .sidebar-menu a.active {
+            border-left: 3px solid #AFC8E8;
+        }
+
+.sidebar-bottom {
+    border-top: 1px solid #29445F;
+    padding-top: 15px;
+    margin-top: 30px;
+}
+
+/* MAIN CONTENT */
+
+.main-content {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+}
+
+/* TOPBAR */
+
+.topbar {
+    min-height: 78px;
+    background: white;
+    border-bottom: 1px solid #E8ECF1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 35px;
+    position: sticky;
+    top: 0;
+    z-index: 900;
+}
+
+.page-title h5 {
+    color: var(--dark-navy);
+    font-size: 18px;
+    font-weight: 750;
+    margin-bottom: 4px;
+}
+
+.page-title small {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.notification-btn {
+    position: relative;
+    color: var(--secondary-blue);
+    font-size: 21px;
+    text-decoration: none;
+}
+
+.notification-dot {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    background: #DC3545;
+    border-radius: 50%;
+    top: 2px;
+    right: 0;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #EAF0F7;
+    color: var(--primary-navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.profile-info h6 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 3px;
+    color: var(--dark-navy);
+}
+
+.profile-info small {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 991px) {
+    .sidebar {
+        width: 70px;
+        padding: 20px 10px;
+    }
+
+    .brand {
+        font-size: 0;
+        padding: 0 12px 25px;
+    }
+
+        .brand i {
+            font-size: 25px;
+        }
+
+    .sidebar-label,
+    .sidebar-menu span {
+        display: none;
+    }
+
+    .sidebar-menu a {
+        justify-content: center;
+        padding: 13px 5px;
+    }
+
+        .sidebar-menu a i {
+            margin: 0;
+            font-size: 20px;
+        }
+
+    .main-content {
+        margin-left: 70px;
+    }
+}
+
+@media (max-width: 576px) {
+    .topbar {
+        padding: 0 15px;
+    }
+
+    .profile-info {
+        display: none;
+    }
+}

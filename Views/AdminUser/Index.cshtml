@@ -1,0 +1,102 @@
+﻿@using Microsoft.AspNetCore.Identity
+@model IEnumerable<IdentityUser>
+
+@{
+    ViewData["Title"] = "Users Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var userRoles = ViewBag.UserRoles as Dictionary<string, IList<string>>;
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Users Management</h2>
+            <p class="text-muted">View and manage registered users.</p>
+        </div>
+
+        <span class="badge bg-primary fs-6">
+            Total Users: @Model.Count()
+        </span>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Registered Users</h5>
+        </div>
+
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Email</th>
+                                <th>Phone Number</th>
+                                <th>Roles</th>
+                                <th>Email Confirmed</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @{
+                                int count = 1;
+                            }
+
+                            @foreach (var user in Model)
+                            {
+                                var roles = userRoles != null &&
+                                userRoles.ContainsKey(user.Id)
+                                ? userRoles[user.Id]
+                                : new List<string>();
+
+                                <tr>
+                                    <td>@count</td>
+                                    <td>@user.Email</td>
+                                    <td>@(user.PhoneNumber ?? "Not provided")</td>
+                                    <td>
+                                        @if (roles.Any())
+                                        {
+                                            foreach (var role in roles)
+                                            {
+                                                <span class="badge bg-info text-dark me-1">
+                                                    @role
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No role</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (user.EmailConfirmed)
+                                        {
+                                            <span class="badge bg-success">Confirmed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        }
+                                    </td>
+                                </tr>
+
+                                count++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <h5>No users found</h5>
+                    <p class="text-muted">Registered users will appear here.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,6 +1,24 @@
-﻿namespace QLessProject
-{
-    public class _
-    {
-    }
-}
+﻿# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build folders
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+
+# Visual Studio Code
+.vscode/
+
+# NuGet packages
+packages/
+*.nupkg
+
+# Operating System
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,252 @@
+﻿@model QLessProject.ViewModels.UserDashboardViewModel
+
+@{
+    Layout = "_UserLayout";
+
+    ViewData["Title"] = "My Active Token";
+    ViewData["Subtitle"] = "Track your current queue status";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/active_token.css"
+          asp-append-version="true" />
+}
+
+<section class="active-token-content">
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert"
+             style="max-width: 850px; margin: 0 auto 20px;">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+        </div>
+    }
+
+    <div class="active-token-heading">
+        <h5>Your Current Queue</h5>
+        <p>Keep track of your ticket and wait for your turn.</p>
+    </div>
+
+    @if (Model.ActiveTicket != null)
+    {
+        var isServing = Model.ActiveTicket.Status == "Serving";
+
+        <div class="active-token-card">
+
+            <div class="token-top">
+
+                <span class="token-top-label">
+                    <i class="bi bi-ticket-perforated me-1"></i>
+                    YOUR QUEUE TICKET
+                </span>
+
+                <span class="live-badge @(isServing ? "serving" : "waiting")"
+                      id="ticketStatus">
+                    <i class="bi bi-circle-fill me-1"
+                       style="font-size:7px"></i>
+                    @Model.ActiveTicket.Status
+                </span>
+
+            </div>
+
+            <div class="token-number">
+                @Model.ActiveTicket.TicketNumber
+            </div>
+
+            <p class="token-department">
+                @Model.ActiveTicket.Department?.Name
+            </p>
+
+            <div class="token-details">
+
+                <div class="token-detail">
+                    <small>Assigned Counter</small>
+                    <h6>@Model.ActiveTicket.Counter?.Name</h6>
+                </div>
+
+                <div class="token-detail">
+                    <small>Queue Position</small>
+                    <h6>
+                        @(isServing ? "Your Turn" : Model.QueuePosition.ToString())
+                    </h6>
+                </div>
+
+                <div class="token-detail">
+                    <small>People Ahead</small>
+                    <h6>
+                        @(isServing ? "0" : Model.WaitingCount.ToString())
+                    </h6>
+                </div>
+
+                <div class="token-detail">
+                    <small>Ticket Status</small>
+                    <h6>@Model.ActiveTicket.Status</h6>
+                </div>
+
+            </div>
+
+            <div class="token-joined">
+                <i class="bi bi-clock me-1"></i>
+                Joined:
+                <strong>
+                    @Model.ActiveTicket.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                </strong>
+            </div>
+
+            @if (isServing)
+            {
+                <div class="token-message serving">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    Your turn is now! Please proceed to your assigned counter.
+                </div>
+            }
+            else
+            {
+                <div class="token-message waiting">
+                    <i class="bi bi-hourglass-split me-2"></i>
+                    Your ticket is active. Please wait for your turn.
+                </div>
+            }
+
+            <!-- Real-time notification -->
+            <div id="queueNotification"
+                 class="alert alert-info mt-3"
+                 style="display:none;"
+                 role="alert"
+                 aria-live="polite">
+            </div>
+
+            <a asp-controller="User"
+               asp-action="Departments"
+               class="token-action">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Departments
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <div class="empty-token-card">
+
+            <i class="bi bi-ticket-perforated"></i>
+
+            <h5>No Active Token</h5>
+
+            <p>
+                You currently do not have an active queue ticket.
+                Join a department queue to receive your token.
+            </p>
+
+            <a asp-controller="User"
+               asp-action="Departments">
+                Browse Departments
+            </a>
+
+        </div>
+    }
+
+</section>
+
+@if (Model.ActiveTicket != null)
+{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+
+            const counterId = @Model.ActiveTicket.CounterId;
+
+            const notification =
+                document.getElementById("queueNotification");
+
+            // Create SignalR connection
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/queueHub")
+                .withAutomaticReconnect()
+                .build();
+
+            // Receive queue updates
+            connection.on("QueueUpdated", function (data) {
+
+                if (data.counterId !== counterId) {
+                    return;
+                }
+
+                if (data.status === "Serving") {
+                    notification.className = "alert alert-success mt-3";
+                    notification.innerHTML =
+                        '<i class="bi bi-bell-fill me-2"></i>' +
+                        'A ticket has been called! Updating your queue status...';
+                }
+                else if (data.status === "Completed") {
+                    notification.className = "alert alert-info mt-3";
+                    notification.innerHTML =
+                        '<i class="bi bi-check-circle-fill me-2"></i>' +
+                        'A ticket has been completed. Updating your queue position...';
+                }
+                else {
+                    notification.className = "alert alert-info mt-3";
+                    notification.innerHTML =
+                        '<i class="bi bi-info-circle-fill me-2"></i>' +
+                        'Queue updated! Refreshing your information...';
+                }
+
+                notification.style.display = "block";
+
+                // Refresh page to get latest database information
+                setTimeout(function () {
+                    window.location.reload();
+                }, 1200);
+            });
+
+            // Start connection and join counter group
+            async function startConnection() {
+                try {
+                    await connection.start();
+
+                    await connection.invoke(
+                        "JoinCounter",
+                        counterId
+                    );
+
+                    console.log("Connected to QLess queue updates.");
+
+                }
+                catch (error) {
+                    console.error(
+                        "SignalR connection error:",
+                        error
+                    );
+                }
+            }
+
+            connection.onreconnected(async function () {
+                try {
+                    await connection.invoke(
+                        "JoinCounter",
+                        counterId
+                    );
+                }
+                catch (error) {
+                    console.error(
+                        "Could not rejoin counter group:",
+                        error
+                    );
+                }
+            });
+
+            await startConnection();
+
+        });
+    </script>
+}

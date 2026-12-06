@@ -1,27 +1,10 @@
-﻿
-<!DOCTYPE html>
-<html lang="en">
-@{
-    Layout = null;
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Admin Dashboard | QLess</title>
-
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700;800&display=swap" rel="stylesheet">
-
+@section Styles {
     <style>
-
         :root {
             --dark-navy: #0B1F33;
             --primary-navy: #17365D;
@@ -632,605 +615,502 @@
                 gap: 12px;
             }
         }
-
     </style>
+}
 
-</head>
-
-<body>
-
-
-    <!-- SIDEBAR -->
-
-    <aside class="sidebar">
-
-        <a href="/Admin/Index" class="brand">
-            <i class="bi bi-hourglass-split"></i>QLess
-        </a>
+<section class="dashboard-content">
 
 
-        <p class="sidebar-label">MAIN MENU</p>
+    <!-- WELCOME SECTION -->
 
-        <ul class="sidebar-menu">
+    <div class="welcome-section">
 
-            <li>
-                <a href="/Admin/Index" class="active">
-                    <i class="bi bi-grid-1x2-fill"></i>
-                    <span>Dashboard</span>
-                </a>
-            </li>
+        <div>
 
-            <li>
-                <a href="#">
-                    <i class="bi bi-diagram-3"></i>
-                    <span>Departments</span>
-                </a>
-            </li>
+            <h3>Welcome, @(User.FindFirst("FullName")?.Value ?? "Administrator")!</h3>
 
-            <li>
-                <a href="#">
-                    <i class="bi bi-display"></i>
-                    <span>Counters</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="#">
-                    <i class="bi bi-people"></i>
-                    <span>Staff Management</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="#">
-                    <i class="bi bi-person-lines-fill"></i>
-                    <span>Users</span>
-                </a>
-            </li>
-
-        </ul>
-
-
-        <p class="sidebar-label">QUEUE MANAGEMENT</p>
-
-        <ul class="sidebar-menu">
-
-            <li>
-                <a href="#">
-                    <i class="bi bi-ticket-perforated"></i>
-                    <span>All Queues</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="#">
-                    <i class="bi bi-clock-history"></i>
-                    <span>Queue History</span>
-                </a>
-            </li>
-
-        </ul>
-
-
-        <p class="sidebar-label">SYSTEM</p>
-
-        <ul class="sidebar-menu">
-
-            <li>
-                <a href="#">
-                    <i class="bi bi-bar-chart"></i>
-                    <span>Reports & Analytics</span>
-                </a>
-            </li>
-
-            <li>
-                <a href="#">
-                    <i class="bi bi-gear"></i>
-                    <span>Settings</span>
-                </a>
-            </li>
-
-        </ul>
-
-
-        <div class="sidebar-bottom">
-
-            <ul class="sidebar-menu">
-
-                <li>
-                    <a href="/">
-                        <i class="bi bi-box-arrow-left"></i>
-                        <span>Logout</span>
-                    </a>
-                </li>
-
-            </ul>
+            <p>
+                Here's what's happening across your university today.
+            </p>
 
         </div>
 
-    </aside>
+        <div class="date-label">
+            <i class="bi bi-calendar3 me-2"></i>
+            Dashboard Overview
+        </div>
+
+    </div>
 
 
-    <!-- MAIN CONTENT -->
+    <!-- ANALYTICS HEADING -->
 
-    <main class="main-content">
+    <div class="analytics-heading">
 
+        <div>
 
-        <!-- TOPBAR -->
+            <h5>System Overview</h5>
 
-        <header class="topbar">
+            <p>
+                Key statistics across all university departments
+            </p>
 
-            <div class="page-title">
+        </div>
 
-                <h5>Admin Dashboard</h5>
+        <select class="analytics-period">
+            <option>Today</option>
+            <option>This Week</option>
+            <option>This Month</option>
+        </select>
 
-                <small>Manage your university queue system</small>
-
-            </div>
-
-
-            <div class="topbar-right">
-
-                <a href="#" class="notification-btn">
-                    <i class="bi bi-bell"></i>
-                    <span class="notification-dot"></span>
-                </a>
+    </div>
 
 
-                <div class="admin-profile">
+    <!-- ANALYTICS CARDS -->
 
-                    <div class="profile-avatar">
-                        A
+    <div class="row g-3 mb-4">
+
+
+        <!-- TOTAL DEPARTMENTS -->
+
+        <div class="col-6 col-xl-3">
+
+            <div class="analytics-card"
+                 style="--card-color:#456789; --icon-bg:#EAF0F7;">
+
+                <div class="analytics-header">
+
+                    <div class="analytics-icon">
+                        <i class="bi bi-diagram-3"></i>
                     </div>
 
-                    <div class="profile-info">
+                    <span class="analytics-badge">
+                        <i class="bi bi-check-circle-fill"></i> Active
+                    </span>
 
-                        <h6>@(User.FindFirst("FullName")?.Value ?? "Administrator")</h6>
+                </div>
 
-                        <small>System Admin</small>
+                <div class="analytics-label">
+                    Total Departments
+                </div>
 
+                <div class="analytics-value">08</div>
+
+                <div class="analytics-progress">
+                    <div class="analytics-progress-bar"
+                         style="width:80%">
                     </div>
-
                 </div>
 
-            </div>
-
-        </header>
-
-
-        <!-- DASHBOARD BODY -->
-
-        <section class="dashboard-content">
-
-
-            <!-- WELCOME SECTION -->
-
-            <div class="welcome-section">
-
-                <div>
-
-                    <h3>Welcome, @(User.FindFirst("FullName")?.Value ?? "Administrator")!</h3>
-
-                    <p>
-                        Here's what's happening across your university today.
-                    </p>
-
-                </div>
-
-                <div class="date-label">
-                    <i class="bi bi-calendar3 me-2"></i>
-                    Dashboard Overview
-                </div>
-
-            </div>
-
-
-            <!-- ANALYTICS HEADING -->
-
-            <div class="analytics-heading">
-
-                <div>
-
-                    <h5>System Overview</h5>
-
-                    <p>
-                        Key statistics across all university departments
-                    </p>
-
-                </div>
-
-                <select class="analytics-period">
-                    <option>Today</option>
-                    <option>This Week</option>
-                    <option>This Month</option>
-                </select>
-
-            </div>
-
-
-            <!-- ANALYTICS CARDS -->
-
-            <div class="row g-3 mb-4">
-
-
-                <!-- TOTAL DEPARTMENTS -->
-
-                <div class="col-6 col-xl-3">
-
-                    <div class="analytics-card"
-                         style="--card-color:#456789; --icon-bg:#EAF0F7;">
-
-                        <div class="analytics-header">
-
-                            <div class="analytics-icon">
-                                <i class="bi bi-diagram-3"></i>
-                            </div>
-
-                            <span class="analytics-badge">
-                                <i class="bi bi-check-circle-fill"></i> Active
-                            </span>
-
-                        </div>
-
-                        <div class="analytics-label">
-                            Total Departments
-                        </div>
-
-                        <div class="analytics-value">08</div>
-
-                        <div class="analytics-progress">
-                            <div class="analytics-progress-bar"
-                                 style="width:80%">
-                            </div>
-                        </div>
-
-                        <div class="analytics-footer">
-                            <span>University departments</span>
-                            <span>08 Total</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- TOTAL COUNTERS -->
-
-                <div class="col-6 col-xl-3">
-
-                    <div class="analytics-card"
-                         style="--card-color:#198754; --icon-bg:#E5F4EC;">
-
-                        <div class="analytics-header">
-
-                            <div class="analytics-icon">
-                                <i class="bi bi-display"></i>
-                            </div>
-
-                            <span class="analytics-badge">
-                                <i class="bi bi-check-circle-fill"></i> Active
-                            </span>
-
-                        </div>
-
-                        <div class="analytics-label">
-                            Total Counters
-                        </div>
-
-                        <div class="analytics-value">24</div>
-
-                        <div class="analytics-progress">
-                            <div class="analytics-progress-bar"
-                                 style="width:75%">
-                            </div>
-                        </div>
-
-                        <div class="analytics-footer">
-                            <span>Across all departments</span>
-                            <span>24 Total</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- REGISTERED STAFF -->
-
-                <div class="col-6 col-xl-3">
-
-                    <div class="analytics-card"
-                         style="--card-color:#7652A5; --icon-bg:#F0EAF8;">
-
-                        <div class="analytics-header">
-
-                            <div class="analytics-icon">
-                                <i class="bi bi-people"></i>
-                            </div>
-
-                            <span class="analytics-badge">
-                                <i class="bi bi-person-check-fill"></i> Staff
-                            </span>
-
-                        </div>
-
-                        <div class="analytics-label">
-                            Registered Staff
-                        </div>
-
-                        <div class="analytics-value">32</div>
-
-                        <div class="analytics-progress">
-                            <div class="analytics-progress-bar"
-                                 style="width:65%">
-                            </div>
-                        </div>
-
-                        <div class="analytics-footer">
-                            <span>Assigned employees</span>
-                            <span>32 Total</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- ACTIVE QUEUES -->
-
-                <div class="col-6 col-xl-3">
-
-                    <div class="analytics-card"
-                         style="--card-color:#E69500; --icon-bg:#FFF3E0;">
-
-                        <div class="analytics-header">
-
-                            <div class="analytics-icon">
-                                <i class="bi bi-ticket-perforated"></i>
-                            </div>
-
-                            <span class="analytics-badge"
-                                  style="color:#B77900; background:#FFF3CD;">
-                                <i class="bi bi-circle-fill"></i> Live
-                            </span>
-
-                        </div>
-
-                        <div class="analytics-label">
-                            Active Queue Tokens
-                        </div>
-
-                        <div class="analytics-value">46</div>
-
-                        <div class="analytics-progress">
-                            <div class="analytics-progress-bar"
-                                 style="width:60%">
-                            </div>
-                        </div>
-
-                        <div class="analytics-footer">
-                            <span>Currently in queues</span>
-                            <span>46 Active</span>
-                        </div>
-
-                    </div>
-
+                <div class="analytics-footer">
+                    <span>University departments</span>
+                    <span>08 Total</span>
                 </div>
 
             </div>
 
-
-            <!-- QUEUE TABLE AND DEPARTMENTS -->
-
-            <div class="row g-4 mb-4">
+        </div>
 
 
-                <!-- RECENT QUEUE ACTIVITY -->
+        <!-- TOTAL COUNTERS -->
 
-                <div class="col-xl-8">
+        <div class="col-6 col-xl-3">
 
-                    <div class="content-card">
+            <div class="analytics-card"
+                 style="--card-color:#198754; --icon-bg:#E5F4EC;">
 
-                        <div class="card-heading">
+                <div class="analytics-header">
 
-                            <h5>Recent Queue Activity</h5>
-
-                            <a href="#" class="view-link">
-                                View All
-                                <i class="bi bi-arrow-right ms-1"></i>
-                            </a>
-
-                        </div>
-
-
-                        <div class="table-responsive">
-
-                            <table class="table mb-0">
-
-                                <thead>
-
-                                    <tr>
-                                        <th>Token</th>
-                                        <th>Department</th>
-                                        <th>Counter</th>
-                                        <th>Time</th>
-                                        <th>Status</th>
-                                    </tr>
-
-                                </thead>
-
-
-                                <tbody>
-
-                                    <tr>
-
-                                        <td class="token-number">A-021</td>
-                                        <td>Academic Office</td>
-                                        <td>Counter 02</td>
-                                        <td>10:15 AM</td>
-
-                                        <td>
-                                            <span class="status status-serving">
-                                                Serving
-                                            </span>
-                                        </td>
-
-                                    </tr>
-
-
-                                    <tr>
-
-                                        <td class="token-number">F-014</td>
-                                        <td>Accounts Office</td>
-                                        <td>Counter 01</td>
-                                        <td>10:20 AM</td>
-
-                                        <td>
-                                            <span class="status status-waiting">
-                                                Waiting
-                                            </span>
-                                        </td>
-
-                                    </tr>
-
-
-                                    <tr>
-
-                                        <td class="token-number">E-009</td>
-                                        <td>Examination Office</td>
-                                        <td>Counter 03</td>
-                                        <td>10:25 AM</td>
-
-                                        <td>
-                                            <span class="status status-completed">
-                                                Completed
-                                            </span>
-                                        </td>
-
-                                    </tr>
-
-
-                                    <tr>
-
-                                        <td class="token-number">S-032</td>
-                                        <td>Student Affairs</td>
-                                        <td>Counter 01</td>
-                                        <td>10:30 AM</td>
-
-                                        <td>
-                                            <span class="status status-waiting">
-                                                Waiting
-                                            </span>
-                                        </td>
-
-                                    </tr>
-
-
-                                    <tr>
-
-                                        <td class="token-number">A-022</td>
-                                        <td>Academic Office</td>
-                                        <td>Counter 01</td>
-                                        <td>10:35 AM</td>
-
-                                        <td>
-                                            <span class="status status-serving">
-                                                Serving
-                                            </span>
-                                        </td>
-
-                                    </tr>
-
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
+                    <div class="analytics-icon">
+                        <i class="bi bi-display"></i>
                     </div>
+
+                    <span class="analytics-badge">
+                        <i class="bi bi-check-circle-fill"></i> Active
+                    </span>
+
+                </div>
+
+                <div class="analytics-label">
+                    Total Counters
+                </div>
+
+                <div class="analytics-value">24</div>
+
+                <div class="analytics-progress">
+                    <div class="analytics-progress-bar"
+                         style="width:75%">
+                    </div>
+                </div>
+
+                <div class="analytics-footer">
+                    <span>Across all departments</span>
+                    <span>24 Total</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- REGISTERED STAFF -->
+
+        <div class="col-6 col-xl-3">
+
+            <div class="analytics-card"
+                 style="--card-color:#7652A5; --icon-bg:#F0EAF8;">
+
+                <div class="analytics-header">
+
+                    <div class="analytics-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <span class="analytics-badge">
+                        <i class="bi bi-person-check-fill"></i> Staff
+                    </span>
+
+                </div>
+
+                <div class="analytics-label">
+                    Registered Staff
+                </div>
+
+                <div class="analytics-value">32</div>
+
+                <div class="analytics-progress">
+                    <div class="analytics-progress-bar"
+                         style="width:65%">
+                    </div>
+                </div>
+
+                <div class="analytics-footer">
+                    <span>Assigned employees</span>
+                    <span>32 Total</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACTIVE QUEUES -->
+
+        <div class="col-6 col-xl-3">
+
+            <div class="analytics-card"
+                 style="--card-color:#E69500; --icon-bg:#FFF3E0;">
+
+                <div class="analytics-header">
+
+                    <div class="analytics-icon">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </div>
+
+                    <span class="analytics-badge"
+                          style="color:#B77900; background:#FFF3CD;">
+                        <i class="bi bi-circle-fill"></i> Live
+                    </span>
+
+                </div>
+
+                <div class="analytics-label">
+                    Active Queue Tokens
+                </div>
+
+                <div class="analytics-value">46</div>
+
+                <div class="analytics-progress">
+                    <div class="analytics-progress-bar"
+                         style="width:60%">
+                    </div>
+                </div>
+
+                <div class="analytics-footer">
+                    <span>Currently in queues</span>
+                    <span>46 Active</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- QUEUE TABLE AND DEPARTMENTS -->
+
+    <div class="row g-4 mb-4">
+
+
+        <!-- RECENT QUEUE ACTIVITY -->
+
+        <div class="col-xl-8">
+
+            <div class="content-card">
+
+                <div class="card-heading">
+
+                    <h5>Recent Queue Activity</h5>
+
+                    <a href="#" class="view-link">
+                        View All
+                        <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
 
                 </div>
 
 
-                <!-- DEPARTMENTS -->
+                <div class="table-responsive">
 
-                <div class="col-xl-4">
+                    <table class="table mb-0">
 
-                    <div class="content-card">
+                        <thead>
 
-                        <div class="card-heading">
+                            <tr>
+                                <th>Token</th>
+                                <th>Department</th>
+                                <th>Counter</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
 
-                            <h5>Departments</h5>
-
-                            <a href="#" class="view-link">
-                                Manage
-                            </a>
-
-                        </div>
-
-
-                        <div class="department-row">
-
-                            <div class="department-icon">
-                                <i class="bi bi-mortarboard"></i>
-                            </div>
-
-                            <div class="department-info">
-                                <h6>Academic Office</h6>
-                                <small>4 Counters</small>
-                            </div>
-
-                            <span class="department-count">12</span>
-
-                        </div>
+                        </thead>
 
 
-                        <div class="department-row">
+                        <tbody>
 
-                            <div class="department-icon">
-                                <i class="bi bi-cash-stack"></i>
-                            </div>
+                            <tr>
 
-                            <div class="department-info">
-                                <h6>Accounts Office</h6>
-                                <small>3 Counters</small>
-                            </div>
+                                <td class="token-number">A-021</td>
+                                <td>Academic Office</td>
+                                <td>Counter 02</td>
+                                <td>10:15 AM</td>
 
-                            <span class="department-count">08</span>
+                                <td>
+                                    <span class="status status-serving">
+                                        Serving
+                                    </span>
+                                </td>
 
-                        </div>
-
-
-                        <div class="department-row">
-
-                            <div class="department-icon">
-                                <i class="bi bi-person-badge"></i>
-                            </div>
-
-                            <div class="department-info">
-                                <h6>Student Affairs</h6>
-                                <small>2 Counters</small>
-                            </div>
-
-                            <span class="department-count">15</span>
-
-                        </div>
+                            </tr>
 
 
-                        <div class="department-row">
+                            <tr>
 
-                            <div class="department-icon">
-                                <i class="bi bi-patch-check"></i>
-                            </div>
+                                <td class="token-number">F-014</td>
+                                <td>Accounts Office</td>
+                                <td>Counter 01</td>
+                                <td>10:20 AM</td>
 
-                            <div class="department-info">
-                                <h6>Examination Office</h6>
-                                <small>3 Counters</small>
-                            </div>
+                                <td>
+                                    <span class="status status-waiting">
+                                        Waiting
+                                    </span>
+                                </td>
 
-                            <span class="department-count">11</span>
+                            </tr>
 
-                        </div>
+
+                            <tr>
+
+                                <td class="token-number">E-009</td>
+                                <td>Examination Office</td>
+                                <td>Counter 03</td>
+                                <td>10:25 AM</td>
+
+                                <td>
+                                    <span class="status status-completed">
+                                        Completed
+                                    </span>
+                                </td>
+
+                            </tr>
+
+
+                            <tr>
+
+                                <td class="token-number">S-032</td>
+                                <td>Student Affairs</td>
+                                <td>Counter 01</td>
+                                <td>10:30 AM</td>
+
+                                <td>
+                                    <span class="status status-waiting">
+                                        Waiting
+                                    </span>
+                                </td>
+
+                            </tr>
+
+
+                            <tr>
+
+                                <td class="token-number">A-022</td>
+                                <td>Academic Office</td>
+                                <td>Counter 01</td>
+                                <td>10:35 AM</td>
+
+                                <td>
+                                    <span class="status status-serving">
+                                        Serving
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- DEPARTMENTS -->
+
+        <div class="col-xl-4">
+
+            <div class="content-card">
+
+                <div class="card-heading">
+
+                    <h5>Departments</h5>
+
+                    <a href="/Department/Index" class="view-link">
+                        Manage
+                    </a>
+                </div>
+
+
+                <div class="department-row">
+
+                    <div class="department-icon">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+
+                    <div class="department-info">
+                        <h6>Academic Office</h6>
+                        <small>4 Counters</small>
+                    </div>
+
+                    <span class="department-count">12</span>
+
+                </div>
+
+
+                <div class="department-row">
+
+                    <div class="department-icon">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+
+                    <div class="department-info">
+                        <h6>Accounts Office</h6>
+                        <small>3 Counters</small>
+                    </div>
+
+                    <span class="department-count">08</span>
+
+                </div>
+
+
+                <div class="department-row">
+
+                    <div class="department-icon">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+
+                    <div class="department-info">
+                        <h6>Student Affairs</h6>
+                        <small>2 Counters</small>
+                    </div>
+
+                    <span class="department-count">15</span>
+
+                </div>
+
+
+                <div class="department-row">
+
+                    <div class="department-icon">
+                        <i class="bi bi-patch-check"></i>
+                    </div>
+
+                    <div class="department-info">
+                        <h6>Examination Office</h6>
+                        <small>3 Counters</small>
+                    </div>
+
+                    <span class="department-count">11</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <div class="row g-4">
+
+        <div class="col-12">
+
+            <div class="content-card">
+
+                <div class="card-heading">
+                    <h5>Quick Actions</h5>
+                </div>
+
+
+                <div class="row g-3">
+
+                    <div class="col-md-6 col-lg-3">
+
+                        <a href="/Department/Create" class="action-btn">
+                            <i class="bi bi-plus-circle"></i>
+                            Add Department
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                    </div>
+
+
+                    <div class="col-md-6 col-lg-3">
+
+                        <a href="#" class="action-btn">
+                            <i class="bi bi-display"></i>
+                            Manage Counters
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                    </div>
+
+
+                    <div class="col-md-6 col-lg-3">
+
+                        <a href="#" class="action-btn">
+                            <i class="bi bi-person-plus"></i>
+                            Add Staff Member
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+
+                    </div>
+
+
+                    <div class="col-md-6 col-lg-3">
+
+                        <a href="#" class="action-btn">
+                            <i class="bi bi-bar-chart-line"></i>
+                            View Reports
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
 
                     </div>
 
@@ -1238,83 +1118,9 @@
 
             </div>
 
+        </div>
 
-            <!-- QUICK ACTIONS -->
-
-            <div class="row g-4">
-
-                <div class="col-12">
-
-                    <div class="content-card">
-
-                        <div class="card-heading">
-                            <h5>Quick Actions</h5>
-                        </div>
+    </div>
 
 
-                        <div class="row g-3">
-
-                            <div class="col-md-6 col-lg-3">
-
-                                <a href="#" class="action-btn">
-                                    <i class="bi bi-plus-circle"></i>
-                                    Add Department
-                                    <i class="bi bi-chevron-right"></i>
-                                </a>
-
-                            </div>
-
-
-                            <div class="col-md-6 col-lg-3">
-
-                                <a href="#" class="action-btn">
-                                    <i class="bi bi-display"></i>
-                                    Manage Counters
-                                    <i class="bi bi-chevron-right"></i>
-                                </a>
-
-                            </div>
-
-
-                            <div class="col-md-6 col-lg-3">
-
-                                <a href="#" class="action-btn">
-                                    <i class="bi bi-person-plus"></i>
-                                    Add Staff Member
-                                    <i class="bi bi-chevron-right"></i>
-                                </a>
-
-                            </div>
-
-
-                            <div class="col-md-6 col-lg-3">
-
-                                <a href="#" class="action-btn">
-                                    <i class="bi bi-bar-chart-line"></i>
-                                    View Reports
-                                    <i class="bi bi-chevron-right"></i>
-                                </a>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-        </section>
-
-    </main>
-
-
-    <!-- BOOTSTRAP JS -->
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-</body>
-
-</html>
+</section>

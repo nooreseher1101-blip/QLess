@@ -3,15 +3,24 @@ using Microsoft.EntityFrameworkCore;
 using QLessProject.Data;
 using QLessProject.Repositories.Interfaces;
 using QLessProject.Repositories;
+using Microsoft.Extensions.Options;
+using QLessProject.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Database connection
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string not found.");
-
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
+
+// Generic Repository Registration
+builder.Services.AddScoped(
+    typeof(IRepository<>),
+    typeof(Repository<>)
+);
+
+// Dapper Registration
 builder.Services.AddSingleton<DapperContext>();
 builder.Services.AddScoped<IDepartmentRepository, DepartmentRepository>();
 
@@ -31,9 +40,22 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 
 // MVC and Razor Pages
 builder.Services.AddControllersWithViews();
+builder.Services.AddMemoryCache();
+builder.Services.AddSignalR();
 builder.Services.AddRazorPages();
 
+// Session Management
+builder.Services.AddDistributedMemoryCache();
+
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
 var app = builder.Build();
+
 
 // Create roles and assign initial Admin
 using (var scope = app.Services.CreateScope())
@@ -96,9 +118,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseSession();
+
 app.UseAuthentication();
 app.UseAuthorization();
-
 // MVC Routing
 app.MapControllerRoute(
     name: "default",
@@ -106,5 +129,6 @@ app.MapControllerRoute(
 
 // Identity Razor Pages
 app.MapRazorPages();
+app.MapHub<QueueHub>("/queueHub");
 
 app.Run();

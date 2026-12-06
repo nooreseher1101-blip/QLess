@@ -1,0 +1,50 @@
+﻿@{
+    var fullName = ViewBag.FullName as string ?? "User";
+
+    var firstLetter = !string.IsNullOrWhiteSpace(fullName)
+        ? fullName.Trim().Substring(0, 1).ToUpper()
+        : "U";
+
+    var layoutType = ViewBag.LayoutType as string ?? "Default";
+    var role = ViewBag.Role as string ?? "User";
+}
+
+@if (layoutType == "Staff")
+{
+    <div class="profile">
+        <div class="text-end d-none d-sm-block">
+            <strong class="d-block">@fullName</strong>
+            <small class="text-secondary">Staff Member</small>
+        </div>
+
+        <div class="profile-icon">
+            @firstLetter
+        </div>
+    </div>
+}
+else if (layoutType == "Admin")
+{
+    <div class="admin-profile">
+        <div class="profile-avatar">
+            @firstLetter
+        </div>
+
+        <div class="profile-info">
+            <h6>@fullName</h6>
+            <small>System Admin</small>
+        </div>
+    </div>
+}
+else
+{
+    <div class="user-profile">
+        <div class="profile-avatar">
+            @firstLetter
+        </div>
+
+        <div class="profile-info">
+            <h6>@fullName</h6>
+            <small>@role Account</small>
+        </div>
+    </div>
+}

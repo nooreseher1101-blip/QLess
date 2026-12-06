@@ -17,6 +17,7 @@ namespace QLessProject.Data
         public DbSet<Counter> Counters { get; set; }
 
         public DbSet<QueueTicket> QueueTickets { get; set; }
+        public DbSet<StaffAssignment> StaffAssignments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

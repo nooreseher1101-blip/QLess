@@ -9,12 +9,15 @@ namespace QLessProject.Models
 
         [Required]
         [StringLength(100)]
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
 
         public int DepartmentId { get; set; }
 
         [ForeignKey("DepartmentId")]
         public Department? Department { get; set; }
+
+        // Department name returned by Dapper
+        public string? DepartmentName { get; set; }
 
         public bool IsActive { get; set; } = true;
     }

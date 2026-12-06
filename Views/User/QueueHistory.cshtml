@@ -1,0 +1,311 @@
+﻿
+@model IEnumerable<QLessProject.Models.QueueTicket>
+
+@{
+    Layout = "_UserLayout";
+
+    ViewData["Title"] = "Queue History";
+    ViewData["Subtitle"] = "View your previous queue visits";
+
+    var tickets = Model ?? Enumerable.Empty<QLessProject.Models.QueueTicket>();
+}
+
+@section Styles {
+    <style>
+        /* PAGE CONTENT */
+
+        .history-content {
+            padding: 35px;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .history-heading {
+            margin-bottom: 25px;
+        }
+
+            .history-heading h5 {
+                font-size: 20px;
+                font-weight: 700;
+                color: #0B1F33;
+                margin-bottom: 6px;
+            }
+
+            .history-heading p {
+                font-size: 13px;
+                color: #8996A5;
+                margin: 0;
+            }
+
+        /* HISTORY CARD */
+
+        .history-card {
+            background: white;
+            border: 1px solid #E8EDF3;
+            border-radius: 12px;
+            padding: 25px;
+            width: 100%;
+        }
+
+        .history-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+            .history-card-header h6 {
+                font-size: 15px;
+                font-weight: 700;
+                color: #0B1F33;
+                margin: 0;
+            }
+
+        .history-count {
+            background: #EAF2FC;
+            color: #17365D;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        /* TABLE */
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .history-table thead th {
+                background: #F3F5F8;
+                color: #456789;
+                font-size: 11px;
+                font-weight: 700;
+                padding: 14px 12px;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+
+            .history-table tbody td {
+                padding: 17px 12px;
+                border-bottom: 1px solid #E8EDF3;
+                font-size: 12px;
+                color: #263238;
+                vertical-align: middle;
+            }
+
+            .history-table tbody tr:last-child td {
+                border-bottom: none;
+            }
+
+        .ticket-number {
+            color: #17365D;
+            font-weight: 700;
+        }
+
+        .history-date {
+            color: #8996A5;
+            white-space: nowrap;
+        }
+
+        /* STATUS BADGES */
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status-completed {
+            background: #DDF5E7;
+            color: #198754;
+        }
+
+        .status-waiting {
+            background: #FFF1CC;
+            color: #946200;
+        }
+
+        .status-serving {
+            background: #DCEBFA;
+            color: #17365D;
+        }
+
+        .status-cancelled {
+            background: #FCE3E3;
+            color: #C0392B;
+        }
+
+        .status-default {
+            background: #E9ECEF;
+            color: #495057;
+        }
+
+        /* EMPTY STATE */
+
+        .history-empty {
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+            .history-empty i {
+                font-size: 42px;
+                color: #456789;
+            }
+
+            .history-empty h6 {
+                color: #0B1F33;
+                font-weight: 700;
+                margin-top: 15px;
+            }
+
+            .history-empty p {
+                color: #8996A5;
+                font-size: 13px;
+            }
+
+            .history-empty a {
+                display: inline-block;
+                background: #17365D;
+                color: white;
+                padding: 10px 18px;
+                border-radius: 7px;
+                text-decoration: none;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+        /* RESPONSIVE */
+
+        @@media (max-width: 768px) {
+            .history-content
+
+        {
+            padding: 20px 15px;
+        }
+
+        .history-card {
+            padding: 15px;
+        }
+
+        .history-table thead th,
+        .history-table tbody td {
+            padding: 12px 8px;
+            font-size: 11px;
+        }
+
+        }</style>
+}
+
+<section class="history-content">
+
+    <div class="history-heading">
+        <h5>Your Queue Activity</h5>
+        <p>View all your previous and current queue tickets.</p>
+    </div>
+
+    <div class="history-card">
+
+        <div class="history-card-header">
+            <h6>
+                <i class="bi bi-clock-history me-2"></i>
+                Ticket History
+            </h6>
+
+            <span class="history-count">
+                @tickets.Count() Tickets
+            </span>
+        </div>
+
+        @if (tickets.Any())
+        {
+            <div class="table-responsive">
+
+                <table class="history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Department</th>
+                            <th>Counter</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var ticket in tickets)
+                        {
+                            var statusClass = ticket.Status switch
+                            {
+                                "Completed" => "status-completed",
+                                "Waiting" => "status-waiting",
+                                "Serving" => "status-serving",
+                                "Cancelled" => "status-cancelled",
+                                _ => "status-default"
+                            };
+
+                            <tr>
+
+                                <td>
+                                    <span class="ticket-number">
+                                        @ticket.TicketNumber
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @(ticket.Department?.Name ?? "N/A")
+                                </td>
+
+                                <td>
+                                    @(ticket.Counter?.Name ?? "N/A")
+                                </td>
+
+                                <td>
+                                    <span class="history-date">
+                                        @ticket.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="status-badge @statusClass">
+                                        @ticket.Status
+                                    </span>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <div class="history-empty">
+
+                <i class="bi bi-clock-history"></i>
+
+                <h6>No Queue History Yet</h6>
+
+                <p>
+                    You haven't joined any queues yet.
+                    Your ticket history will appear here.
+                </p>
+
+                <a asp-controller="User" asp-action="Departments">
+                    Browse Departments
+                </a>
+
+            </div>
+        }
+
+    </div>
+
+</section>

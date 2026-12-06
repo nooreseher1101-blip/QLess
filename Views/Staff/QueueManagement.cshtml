@@ -1,0 +1,443 @@
+﻿@model QLessProject.ViewModels.StaffDashboardViewModel
+
+@{
+    Layout = "_StaffLayout";
+
+    ViewData["Title"] = "Queue Management";
+    ViewData["Subtitle"] = "Manage your counter and serve customers efficiently.";
+}
+
+<style>
+    .welcome-section h4 {
+        font-weight: 750;
+        color: #142b4a;
+    }
+
+    .welcome-section p {
+        color: #78869a;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        height: 100%;
+    }
+
+    .stat-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        margin-bottom: 15px;
+    }
+
+    .stat-card h3 {
+        font-size: 27px;
+        font-weight: 700;
+        color: #142b4a;
+    }
+
+    .stat-card h5 {
+        font-weight: 700;
+        color: #142b4a;
+    }
+
+    .stat-card p {
+        color: #78869a;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .content-card {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        height: 100%;
+    }
+
+    .section-title {
+        font-size: 17px;
+        font-weight: 650;
+        color: #142b4a;
+        margin-bottom: 20px;
+    }
+
+    .current-token {
+        background: #f2f5f9;
+        border-radius: 12px;
+        padding: 28px 20px;
+        text-align: center;
+    }
+
+    .token-number {
+        font-size: 42px;
+        font-weight: 750;
+        color: #142b4a;
+        margin: 10px 0;
+    }
+
+    .token-label {
+        font-size: 13px;
+        color: #7a8798;
+    }
+
+    .queue-table th {
+        color: #7b8797;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        border-bottom: 1px solid #edf0f4;
+        white-space: nowrap;
+    }
+
+    .queue-table td {
+        padding: 15px 10px;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .badge-waiting {
+        background: #fff3d8;
+        color: #a66a00;
+        padding: 6px 10px;
+        border-radius: 20px;
+    }
+
+    .badge-serving {
+        background: #e0f4e9;
+        color: #23834c;
+        padding: 6px 10px;
+        border-radius: 20px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 15px;
+        color: #78869a;
+    }
+
+        .empty-state i {
+            font-size: 35px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+    .action-btn {
+        background: #142b4a;
+        border: none;
+        color: white;
+        border-radius: 8px;
+        padding: 11px 18px;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+        .action-btn:hover {
+            background: #24466e;
+            color: white;
+        }
+
+        .action-btn:disabled {
+            background: #aab5c2;
+            cursor: not-allowed;
+        }
+
+    @@media(max-width:768px) {
+        .content-card {
+            padding: 18px;
+        }
+
+        .token-number {
+            font-size: 34px;
+        }
+    }
+</style>
+
+<!-- Welcome -->
+<div class="welcome-section mb-4">
+    <h4>Queue Management</h4>
+    <p>Manage your assigned counter and handle customer queues.</p>
+</div>
+
+<!-- Alerts -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Department and Counter -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+        <div class="stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon"
+                 style="background:#e8eef7;color:#142b4a;">
+                <i class="bi bi-building"></i>
+            </div>
+
+            <div>
+                <p>Assigned Department</p>
+                <h5 class="mb-0">
+                    @(Model.Department?.Name ?? "Not Assigned")
+                </h5>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon"
+                 style="background:#e4f3ec;color:#23834c;">
+                <i class="bi bi-display"></i>
+            </div>
+
+            <div>
+                <p>Assigned Counter</p>
+                <h5 class="mb-0">
+                    @(Model.Counter?.Name ?? "Not Assigned")
+                </h5>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Queue Statistics -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon"
+                 style="background:#fff3dc;color:#c38b24;">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+
+            <h3>@Model.WaitingCount</h3>
+            <p>Customers Waiting</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon"
+                 style="background:#e0f4e9;color:#23834c;">
+                <i class="bi bi-person-check"></i>
+            </div>
+
+            <h3>@(Model.ServingTicket != null ? 1 : 0)</h3>
+            <p>Currently Serving</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon"
+                 style="background:#e8eef7;color:#142b4a;">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <h3>@Model.CompletedCount</h3>
+            <p>Completed Tickets</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- Main Queue Section -->
+<div class="row g-4">
+
+    <!-- Currently Serving -->
+    <div class="col-lg-5">
+        <div class="content-card">
+
+            <h5 class="section-title">
+                <i class="bi bi-person-badge me-2"></i>
+                Currently Serving
+            </h5>
+
+            @if (Model.ServingTicket != null)
+            {
+                <div class="current-token">
+
+                    <span class="token-label">
+                        CURRENT TOKEN NUMBER
+                    </span>
+
+                    <div class="token-number">
+                        @Model.ServingTicket.TicketNumber
+                    </div>
+                 
+                    <form asp-controller="Staff"
+                          asp-action="CompleteTicket"
+                          method="post"
+                          class="mt-4">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               value="@Model.ServingTicket.Id" />
+
+                        <button type="submit" class="btn btn-success w-100 py-2">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Complete Service
+                        </button>
+
+                    </form>
+            
+
+                    <span class="badge-serving">
+                        <i class="bi bi-circle-fill me-1"
+                           style="font-size:7px;"></i>
+                        Serving
+                    </span>
+
+                    <hr />
+
+                    <h6 class="fw-bold mb-1">
+                        @Model.ServingTicket.Department?.Name
+                    </h6>
+
+                    <small class="text-secondary">
+                        @Model.ServingTicket.Counter?.Name
+                    </small>
+
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="bi bi-ticket-perforated"></i>
+                    <h6>No Active Ticket</h6>
+                    <p class="mb-0">
+                        No customer is currently being served.
+                    </p>
+                </div>
+            }
+
+            <form id="callNextForm"
+                  asp-controller="Staff"
+                  asp-action="CallNext"
+                  method="post"
+                  class="mt-4">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        id="callNextBtn"
+                        class="action-btn w-100"
+                        disabled="@(Model.ServingTicket != null || Model.WaitingCount == 0)">
+
+                    <i class="bi bi-megaphone me-2"></i>
+                    Call Next Customer
+
+                </button>
+
+            </form>
+
+            <div id="ajaxMessage" class="mt-3"></div>
+
+            @if (Model.ServingTicket != null)
+            {
+                <p class="text-secondary text-center small mt-3 mb-0">
+                    Complete the current service before calling another customer.
+                </p>
+            }
+
+        </div>
+    </div>
+
+    <!-- Waiting Queue -->
+    <div class="col-lg-7">
+        <div class="content-card">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                <h5 class="section-title mb-0">
+                    <i class="bi bi-list-ol me-2"></i>
+                    Waiting Queue
+                </h5>
+
+                <span class="badge bg-light text-dark">
+                    @Model.WaitingCount Waiting
+                </span>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table queue-table">
+
+                    <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Arrival</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.WaitingTickets.Any())
+                        {
+                            foreach (var ticket in Model.WaitingTickets)
+                            {
+                                <tr>
+                                    <td class="fw-bold">
+                                        @ticket.TicketNumber
+                                    </td>
+
+                                    <td>
+                                        @ticket.CreatedAt.ToString("hh:mm tt")
+                                    </td>
+
+                                    <td>
+                                        <span class="badge-waiting">
+                                            Waiting
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3">
+                                    <div class="empty-state">
+                                        <i class="bi bi-people"></i>
+                                        <h6>No Waiting Customers</h6>
+                                        <p class="mb-0">
+                                            Your queue is currently empty.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,244 @@
+﻿
+/* PAGE CONTENT */
+.active-token-content {
+    padding: 35px;
+    width: 100%;
+    max-width: 1100px;
+    overflow-x: hidden;
+}
+
+
+
+.active-token-heading {
+    margin-bottom: 25px;
+}
+
+    .active-token-heading h5 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0B1F33;
+        margin-bottom: 6px;
+    }
+
+    .active-token-heading p {
+        font-size: 13px;
+        color: #8996A5;
+        margin: 0;
+    }
+
+/* DARK ACTIVE TOKEN CARD */
+
+.active-token-card {
+    background: linear-gradient(135deg, #17365D, #294F78);
+    border-radius: 15px;
+    padding: 30px;
+    color: white;
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto 0 0;
+    box-shadow: 0 8px 25px rgba(11, 31, 51, 0.12);
+    overflow: hidden;
+}
+
+.token-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.token-top-label {
+    color: #D5E2F0;
+    font-size: 13px;
+}
+
+.live-badge {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+    .live-badge.waiting {
+        color: #FFE5A3;
+    }
+
+    .live-badge.serving {
+        color: #B9F6CA;
+    }
+
+.token-number {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin: 18px 0 5px;
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.token-department {
+    color: #D5E2F0;
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+/* TOKEN DETAILS */
+
+.token-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 35px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.token-detail {
+    min-width: 120px;
+}
+
+    .token-detail small {
+        display: block;
+        color: #C5D5E7;
+        font-size: 12px;
+        margin-bottom: 7px;
+    }
+
+    .token-detail h6 {
+        font-size: 17px;
+        font-weight: 700;
+        color: white;
+        margin: 0;
+    }
+
+/* JOINED TIME */
+
+.token-joined {
+    margin-top: 25px;
+    color: #D5E2F0;
+    font-size: 12px;
+}
+
+    .token-joined strong {
+        color: white;
+        margin-left: 5px;
+    }
+
+/* TOKEN MESSAGE */
+
+.token-message {
+    margin-top: 25px;
+    padding: 14px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+    .token-message.waiting {
+        background: rgba(255, 255, 255, 0.12);
+        color: #FFFFFF;
+    }
+
+    .token-message.serving {
+        background: rgba(25, 135, 84, 0.25);
+        color: #D7FFE5;
+    }
+
+/* BUTTON */
+
+.token-action {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 10px 18px;
+    background: white;
+    color: #17365D;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+    .token-action:hover {
+        background: #EAF2FC;
+        color: #0B1F33;
+    }
+
+/* EMPTY STATE */
+
+.empty-token-card {
+    background: white;
+    border: 1px solid #E8EDF3;
+    border-radius: 15px;
+    padding: 45px 25px;
+    text-align: center;
+    max-width: 850px;
+}
+
+    .empty-token-card i {
+        font-size: 42px;
+        color: #456789;
+    }
+
+    .empty-token-card h5 {
+        font-size: 18px;
+        font-weight: 700;
+        margin-top: 15px;
+        color: #0B1F33;
+    }
+
+    .empty-token-card p {
+        font-size: 13px;
+        color: #8996A5;
+    }
+
+    .empty-token-card a {
+        display: inline-block;
+        background: #17365D;
+        color: white;
+        padding: 11px 20px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+
+/* RESPONSIVE */
+
+@media (max-width: 991px) {
+    .token-details {
+        gap: 25px;
+    }
+}
+
+@media (max-width: 576px) {
+    .active-token-content {
+        padding: 20px 15px;
+    }
+
+    .active-token-card {
+        padding: 22px 20px;
+    }
+
+    .token-number {
+        font-size: 34px;
+    }
+
+    .token-details {
+        gap: 22px;
+    }
+
+    .token-detail {
+        min-width: calc(50% - 15px);
+    }
+
+        .token-detail h6 {
+            font-size: 15px;
+        }
+}
+
+```

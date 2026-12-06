@@ -1,0 +1,178 @@
+﻿
+@model IEnumerable<QLessProject.Models.Department>
+
+@{
+    Layout = "_UserLayout";
+
+    ViewData["Title"] = "Departments";
+    ViewData["Subtitle"] = "Explore available university departments";
+
+    var counters = ViewBag.Counters as IEnumerable<QLessProject.Models.Counter>
+                   ?? Enumerable.Empty<QLessProject.Models.Counter>();
+    var selectedDepartmentId = ViewBag.SelectedDepartmentId as int?;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/departments.css" asp-append-version="true" />
+}
+
+<section class="dashboard-content">
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+
+            <i class="bi bi-check-circle me-2"></i>
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+
+            <i class="bi bi-exclamation-circle me-2"></i>
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    <div class="section-heading">
+
+        <div>
+            <h5>Available Departments</h5>
+
+            <p>
+                Explore university departments and choose the service you need.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="row g-3">
+
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var department in Model)
+            {
+                var departmentCounters = counters
+                .Where(c => c.DepartmentId == department.Id)
+                .ToList();
+
+                <div class="col-md-6 col-xl-4">
+
+                    <div class="department-card @(selectedDepartmentId == department.Id ? "selected-department" : "")">
+
+                        <div class="department-icon">
+                            <i class="bi bi-building"></i>
+                        </div>
+
+                        <h6>@department.Name</h6>
+
+                        <p>
+                            @(string.IsNullOrWhiteSpace(department.Description)
+                                ? "Department services and inquiries."
+                                : department.Description)
+                        </p>
+
+                        <div class="department-footer">
+
+                            @if (departmentCounters.Any())
+                            {
+                                <form asp-controller="User"
+                                      asp-action="JoinQueue"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="departmentId"
+                                           value="@department.Id" />
+
+                                    <label class="counter-label">
+                                        <i class="bi bi-diagram-3 me-1"></i>
+                                        Select Counter
+                                    </label>
+
+                                    <select name="counterId"
+                                            class="form-select counter-select mb-3"
+                                            required>
+
+                                        <option value="">
+                                            Choose a counter
+                                        </option>
+
+                                        @foreach (var counter in departmentCounters)
+                                        {
+                                            <option value="@counter.Id">
+                                                @counter.Name
+                                            </option>
+                                        }
+
+                                    </select>
+
+                                    <button type="submit" class="join-btn border-0">
+
+                                        Join Queue
+
+                                        <i class="bi bi-arrow-right ms-1"></i>
+
+                                    </button>
+
+                                </form>
+                            }
+                            else
+                            {
+                                <p class="text-muted small mb-0">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    No active counters available.
+                                </p>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+
+                <div class="empty-state">
+
+                    <i class="bi bi-building"></i>
+
+                    <h6 class="mt-3 fw-bold">
+                        No Departments Available
+                    </h6>
+
+                    <p class="mb-0">
+                        There are currently no active departments.
+                        Please check back later.
+                    </p>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</section>

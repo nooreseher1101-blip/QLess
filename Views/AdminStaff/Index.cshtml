@@ -1,0 +1,663 @@
+﻿@model QLessProject.ViewModels.StaffManagementViewModel
+
+@{
+    ViewData["Title"] = "Staff Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .staff-page,
+    .staff-page * {
+        box-sizing: border-box;
+    }
+
+    .staff-page {
+        width: 100%;
+        max-width: 100%;
+        padding: 30px;
+        overflow-x: hidden;
+    }
+
+    .page-heading {
+        margin-bottom: 28px;
+    }
+
+        .page-heading h2 {
+            font-size: 30px;
+            font-weight: 700;
+            color: #172b45;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #7b8794;
+            font-size: 15px;
+            margin: 0;
+        }
+
+    .staff-container {
+        width: 100%;
+        max-width: 100%;
+        background: #fff;
+        border-radius: 14px;
+        padding: 25px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+    }
+
+    .staff-container-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+        .staff-container-header h5 {
+            font-weight: 700;
+            color: #172b45;
+            margin: 0;
+        }
+
+    .staff-count {
+        background: #eef3ff;
+        color: #3157a4;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .staff-card {
+        width: 100%;
+        max-width: 100%;
+        border: 1px solid #e9edf3;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        transition: 0.2s ease;
+    }
+
+        .staff-card:hover {
+            border-color: #cbd8ee;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.04);
+        }
+
+        .staff-card:last-child {
+            margin-bottom: 0;
+        }
+
+    .staff-card-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 18px;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .user-info {
+        min-width: 0;
+    }
+
+    .user-email {
+        font-weight: 600;
+        color: #26374b;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .user-label {
+        color: #9aa5b1;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .role-admin {
+        background: #ffe9e9;
+        color: #d43d3d;
+    }
+
+    .role-staff {
+        background: #e7f0ff;
+        color: #2864c5;
+    }
+
+    .role-user {
+        background: #edf0f3;
+        color: #65717e;
+    }
+
+    .assignment-form {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 110px;
+        gap: 12px;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+
+        .assignment-form .form-select {
+            width: 100%;
+            min-width: 0;
+            height: 44px;
+            border: 1px solid #dfe5ed;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #46566a;
+        }
+
+            .assignment-form .form-select:focus {
+                border-color: #4776c8;
+                box-shadow: 0 0 0 3px rgba(71,118,200,0.12);
+            }
+
+    .btn-assign {
+        width: 100%;
+        height: 44px;
+        border: none;
+        border-radius: 8px;
+        background: #244d83;
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        padding: 0 10px;
+    }
+
+        .btn-assign:hover {
+            background: #193a68;
+            color: white;
+        }
+
+        .btn-assign:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+    .staff-actions {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+        .staff-actions form {
+            width: 100%;
+        }
+
+    .btn-remove {
+        border: 1px solid #f0bcbc;
+        color: #d84b4b;
+        background: white;
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+        .btn-remove:hover {
+            background: #fff0f0;
+            color: #c83232;
+        }
+
+    .admin-protected {
+        grid-column: 1 / -1;
+        width: 100%;
+        color: #84909d;
+        font-size: 13px;
+        background: #f5f7fa;
+        padding: 12px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .empty-message {
+        text-align: center;
+        padding: 35px;
+        color: #8995a2;
+    }
+
+    .staff-page .alert {
+        border-radius: 10px;
+    }
+
+    #ajaxMessage {
+        margin-bottom: 18px;
+    }
+
+    @@media (max-width: 900px) {
+        .staff-page {
+            padding: 20px;
+        }
+
+        .staff-container {
+            padding: 18px;
+        }
+
+        .assignment-form {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 95px;
+            gap: 8px;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .staff-page {
+            padding: 15px;
+        }
+
+        .staff-container {
+            padding: 15px;
+        }
+
+        .page-heading h2 {
+            font-size: 24px;
+        }
+
+        .staff-card {
+            padding: 15px;
+        }
+
+        .assignment-form {
+            grid-template-columns: 1fr;
+        }
+
+            .assignment-form .form-select,
+            .btn-assign {
+                width: 100%;
+            }
+
+        .staff-container-header {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+
+<div class="staff-page">
+
+    <div class="page-heading">
+        <h2>Staff Management</h2>
+        <p>Manage staff roles, departments and counter assignments.</p>
+    </div>
+
+    <!-- AJAX Success/Error Message -->
+    <div id="ajaxMessage"></div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="staff-container">
+
+        <div class="staff-container-header">
+            <h5>Registered Accounts</h5>
+
+            <span class="staff-count">
+                @Model.Users.Count() Accounts
+            </span>
+        </div>
+
+        @if (!Model.Users.Any())
+        {
+            <div class="empty-message">
+                No registered users found.
+            </div>
+        }
+
+        @foreach (var user in Model.Users)
+        {
+            var roles = Model.UserRoles.ContainsKey(user.Id)
+            ? Model.UserRoles[user.Id]
+            : new List<string>();
+
+            var isAdmin = roles.Contains("Admin");
+            var isStaff = roles.Contains("Staff");
+
+            var assignment = Model.Assignments.ContainsKey(user.Id)
+            ? Model.Assignments[user.Id]
+            : null;
+
+            <div class="staff-card">
+
+                <div class="staff-card-content">
+
+                    <!-- User Information -->
+                    <div class="user-info">
+                        <div class="user-email">
+                            @user.Email
+                        </div>
+
+                        <div class="user-label">
+                            Registered Account
+                        </div>
+                    </div>
+
+                    <!-- Role -->
+                    <div>
+                        @if (isAdmin)
+                        {
+                            <span class="role-badge role-admin">Admin</span>
+                        }
+                        else if (isStaff)
+                        {
+                            <span class="role-badge role-staff">Staff</span>
+                        }
+                        else
+                        {
+                            <span class="role-badge role-user">User</span>
+                        }
+                    </div>
+
+                    @if (isAdmin)
+                    {
+                        <div class="admin-protected">
+                            <i class="bi bi-shield-lock"></i>
+                            Admin account protected
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Department and Counter Assignment -->
+                        <form asp-controller="AdminStaff"
+                              asp-action="AssignStaff"
+                              method="post"
+                              class="assignment-form ajax-assignment-form">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="id"
+                                   value="@user.Id" />
+
+                            <select name="departmentId"
+                                    class="form-select department-select"
+                                    required>
+
+                                <option value="">Select Department</option>
+
+                                @foreach (var department in Model.Departments)
+                                {
+                                    <option value="@department.Id"
+                                            selected="@(assignment?.DepartmentId == department.Id)">
+                                        @department.Name
+                                    </option>
+                                }
+                            </select>
+
+                            <select name="counterId"
+                                    class="form-select counter-select"
+                                    required>
+
+                                <option value="">Select Counter</option>
+
+                                @foreach (var counter in Model.Counters.Where(c =>
+                               c.DepartmentId == (assignment?.DepartmentId ?? 0)
+                               && c.IsActive))
+                                {
+                                    <option value="@counter.Id"
+                                            selected="@(assignment?.CounterId == counter.Id)">
+                                        @counter.Name
+                                    </option>
+                                }
+                            </select>
+
+                            <button type="submit" class="btn-assign">
+                                @(isStaff ? "Update" : "Assign")
+                            </button>
+
+                        </form>
+
+                        <!-- Remove Staff -->
+                        <div class="staff-actions">
+
+                            @if (isStaff)
+                            {
+                                <form class="remove-staff-form"
+                                      asp-controller="AdminStaff"
+                                      asp-action="RemoveStaff"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden" name="id" value="@user.Id" />
+
+                                    <button type="submit" class="btn btn-danger">
+                                        Remove Staff
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="user-label">
+                                    Not assigned as staff
+                                </span>
+                            }
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            // =====================================
+            // AJAX GET: Load counters by department
+            // =====================================
+
+            $(".department-select").on("change", function () {
+
+                var departmentId = $(this).val();
+
+                var form = $(this).closest("form");
+
+                var counterSelect = form.find(".counter-select");
+
+                counterSelect.html(
+                    '<option value="">Loading counters...</option>'
+                );
+
+                if (!departmentId) {
+                    counterSelect.html(
+                        '<option value="">Select Counter</option>'
+                    );
+                    return;
+                }
+
+                $.get('/AdminStaff/GetCountersByDepartment',
+                    { departmentId: departmentId },
+
+                    function (data) {
+
+                        counterSelect.empty();
+
+                        if (data.length === 0) {
+
+                            counterSelect.append(
+                                '<option value="">No counters available</option>'
+                            );
+
+                            return;
+                        }
+
+                        counterSelect.append(
+                            '<option value="">Select Counter</option>'
+                        );
+
+                        $.each(data, function (index, counter) {
+
+                            counterSelect.append(
+                                $('<option>', {
+                                    value: counter.id,
+                                    text: counter.name
+                                })
+                            );
+
+                        });
+
+                    }
+                )
+                .fail(function () {
+
+                    counterSelect.html(
+                        '<option value="">Error loading counters</option>'
+                    );
+
+                    console.error("Could not load counters.");
+
+                });
+
+            });
+
+
+            // =====================================
+            // AJAX POST: Assign or Update Staff
+            // =====================================
+
+            $(".ajax-assignment-form").on("submit", function (e) {
+
+                e.preventDefault();
+
+                var form = $(this);
+
+                var button = form.find(".btn-assign");
+
+                var originalText = button.text().trim();
+
+                if (!this.checkValidity()) {
+                    this.reportValidity();
+                    return;
+                }
+
+                button.prop("disabled", true);
+                button.text("Saving...");
+
+                $.post(
+                    form.attr("action"),
+                    form.serialize()
+                )
+                .done(function (response) {
+
+                    if (response.success) {
+
+                        $("#ajaxMessage").html(
+                            '<div class="alert alert-success alert-dismissible fade show">' +
+                            response.message +
+                            '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                            '</div>'
+                        );
+
+                        // Reload to display the updated role and assignment
+                        setTimeout(function () {
+                            location.reload();
+                        }, 1000);
+
+                    }
+                    else {
+
+                        $("#ajaxMessage").html(
+                            '<div class="alert alert-danger">' +
+                            response.message +
+                            '</div>'
+                        );
+
+                        button.prop("disabled", false);
+                        button.text(originalText);
+
+                    }
+
+                })
+                .fail(function (xhr) {
+
+                    var message = xhr.responseJSON?.message
+                        || "Something went wrong while assigning staff.";
+
+                    $("#ajaxMessage").html(
+                        '<div class="alert alert-danger">' +
+                        message +
+                        '</div>'
+                    );
+
+                    button.prop("disabled", false);
+                    button.text(originalText);
+
+                    console.error(xhr.responseText);
+
+                });
+
+            });
+
+        });
+                // AJAX: Remove Staff without normal page submission
+        $(document).on("submit", ".remove-staff-form", function (e) {
+
+            e.preventDefault();
+
+            var form = $(this);
+
+            if (!confirm("Are you sure you want to remove this staff member?")) {
+                return;
+            }
+
+            $.ajax({
+                url: form.attr("action"),
+                type: "POST",
+                data: form.serialize(),
+
+                success: function (response) {
+
+                    if (response.success) {
+                        alert(response.message);
+
+                        // Refresh to update staff roles and assignments
+                        location.reload();
+                    }
+                    else {
+                        alert(response.message);
+                    }
+                },
+
+                error: function (xhr) {
+                    alert("An error occurred while removing staff.");
+                    console.log(xhr.responseText);
+                }
+            });
+
+        });
+    </script>
+}
