@@ -81,11 +81,10 @@ namespace QLessProject.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AssignStaff(
-            string id,
-            int departmentId,
-            int counterId)
+    string id,
+    int departmentId,
+    int counterId)
         {
-            // Find user
             var user = await _userManager.FindByIdAsync(id);
 
             if (user == null)
@@ -100,8 +99,7 @@ namespace QLessProject.Controllers
             // Validate department
             var department = await _context.Departments
                 .FirstOrDefaultAsync(d =>
-                    d.Id == departmentId &&
-                    d.IsActive);
+                    d.Id == departmentId && d.IsActive);
 
             // Validate counter
             var counter = await _context.Counters
@@ -119,18 +117,34 @@ namespace QLessProject.Controllers
                 });
             }
 
-            // Assign Staff role if not already assigned
+            // Assign Staff role
             if (!await _userManager.IsInRoleAsync(user, "Staff"))
             {
-                var roleResult = await _userManager.AddToRoleAsync(
-                    user, "Staff");
+                var result = await _userManager.AddToRoleAsync(user, "Staff");
 
-                if (!roleResult.Succeeded)
+                if (!result.Succeeded)
                 {
                     return BadRequest(new
                     {
                         success = false,
-                        message = "Could not assign Staff role."
+                        message = string.Join(", ",
+                            result.Errors.Select(e => e.Description))
+                    });
+                }
+            }
+
+            // Remove User role because this account is now Staff
+            if (await _userManager.IsInRoleAsync(user, "User"))
+            {
+                var result = await _userManager.RemoveFromRoleAsync(user, "User");
+
+                if (!result.Succeeded)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = string.Join(", ",
+                            result.Errors.Select(e => e.Description))
                     });
                 }
             }
@@ -141,7 +155,6 @@ namespace QLessProject.Controllers
 
             if (assignment == null)
             {
-                // Create new assignment
                 assignment = new StaffAssignment
                 {
                     UserId = id,
@@ -154,7 +167,6 @@ namespace QLessProject.Controllers
             }
             else
             {
-                // Update existing assignment
                 assignment.DepartmentId = departmentId;
                 assignment.CounterId = counterId;
             }
@@ -164,7 +176,7 @@ namespace QLessProject.Controllers
             return Json(new
             {
                 success = true,
-                message = "Staff role and counter assignment saved successfully!"
+                message = "Staff role assigned successfully!"
             });
         }
 
@@ -199,20 +211,36 @@ namespace QLessProject.Controllers
                 }
             }
 
-            // Remove department/counter assignment
+            // Restore User role
+            if (!await _userManager.IsInRoleAsync(user, "User"))
+            {
+                var result = await _userManager.AddToRoleAsync(user, "User");
+
+                if (!result.Succeeded)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Could not restore User role."
+                    });
+                }
+            }
+
+            // Remove staff assignment
             var assignment = await _context.StaffAssignments
                 .FirstOrDefaultAsync(a => a.UserId == id);
 
             if (assignment != null)
             {
                 _context.StaffAssignments.Remove(assignment);
-                await _context.SaveChangesAsync();
             }
+
+            await _context.SaveChangesAsync();
 
             return Json(new
             {
                 success = true,
-                message = "Staff role and assignment removed successfully!"
+                message = "Staff role removed and User role restored successfully!"
             });
         }
 

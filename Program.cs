@@ -5,6 +5,7 @@ using QLessProject.Repositories.Interfaces;
 using QLessProject.Repositories;
 using Microsoft.Extensions.Options;
 using QLessProject.Hubs;
+using QLessProject.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -103,16 +104,19 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure HTTP pipeline
+
+app.UseMiddleware<RequestLoggingMiddleware>();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
 }
 else
 {
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
-
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 

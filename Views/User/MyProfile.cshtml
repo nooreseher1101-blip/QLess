@@ -1,0 +1,255 @@
+﻿@model QLessProject.ViewModels.UserProfileViewModel
+
+@{
+    Layout = "_UserLayout";
+    ViewData["Title"] = "My Profile";
+    ViewData["Subtitle"] = "View and manage your personal information.";
+}
+
+<style>
+    .profile-page {
+        max-width: 950px;
+        margin: 0 auto;
+    }
+
+    .profile-heading {
+        margin-bottom: 26px;
+    }
+
+        .profile-heading h3 {
+            color: #142b4a;
+            font-size: 24px;
+            font-weight: 750;
+            margin-bottom: 7px;
+        }
+
+        .profile-heading p {
+            color: #78869a;
+            margin: 0;
+            font-size: 14px;
+        }
+
+    .profile-card {
+        background: #fff;
+        border: 1px solid #e8edf3;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(20, 43, 74, 0.04);
+    }
+
+    .profile-card-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding-bottom: 24px;
+        margin-bottom: 25px;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .profile-avatar {
+        width: 58px;
+        height: 58px;
+        border-radius: 15px;
+        background: #eaf0f7;
+        color: #17365d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+    }
+
+    .profile-card-header h5 {
+        color: #142b4a;
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+
+    .profile-card-header span {
+        color: #8290a2;
+        font-size: 13px;
+    }
+
+    .profile-form .form-label {
+        color: #34445a;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .profile-form .form-control {
+        min-height: 46px;
+        border: 1px solid #dfe5ed;
+        border-radius: 9px;
+        padding: 10px 13px;
+        font-size: 14px;
+        color: #26384f;
+        box-shadow: none;
+    }
+
+        .profile-form .form-control:focus {
+            border-color: #456789;
+            box-shadow: 0 0 0 3px rgba(69, 103, 137, 0.10);
+        }
+
+        .profile-form .form-control:disabled {
+            background: #f3f5f8;
+            color: #78869a;
+            cursor: not-allowed;
+        }
+
+    .field-note {
+        color: #8995a5;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .profile-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 22px;
+        border-top: 1px solid #edf0f4;
+    }
+
+    .btn-profile {
+        border-radius: 9px;
+        padding: 10px 20px;
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .btn-save {
+        background: #17365d;
+        color: white;
+        border: 1px solid #17365d;
+    }
+
+        .btn-save:hover {
+            background: #0b1f33;
+            border-color: #0b1f33;
+            color: white;
+        }
+
+    .btn-cancel {
+        background: #f3f5f8;
+        color: #34445a;
+        border: 1px solid #e1e6ed;
+    }
+
+        .btn-cancel:hover {
+            background: #e8edf3;
+            color: #142b4a;
+        }
+
+    .alert {
+        border-radius: 10px;
+        font-size: 14px;
+    }
+
+    .validation-summary-errors,
+    .field-validation-error {
+        color: #dc3545;
+        font-size: 12px;
+    }
+
+    @@media (max-width: 576px) {
+        .profile-card {
+            padding: 20px 16px;
+        }
+
+        .profile-actions {
+            flex-direction: column-reverse;
+        }
+
+            .profile-actions .btn {
+                width: 100%;
+            }
+    }
+</style>
+
+<div class="profile-page">
+
+    <div class="profile-heading">
+        <h3>My Profile</h3>
+        <p>Manage your personal account information.</p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="profile-card">
+
+        <div class="profile-card-header">
+            <div class="profile-avatar">
+                <i class="bi bi-person"></i>
+            </div>
+
+            <div>
+                <h5>@Model.FullName</h5>
+                <span>Account Information</span>
+            </div>
+        </div>
+
+        <form asp-controller="User" asp-action="EditProfile" method="post" class="profile-form">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="mb-3"></div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label asp-for="FullName" class="form-label"></label>
+                    <input asp-for="FullName" class="form-control" placeholder="Enter your full name" />
+                    <span asp-validation-for="FullName"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" disabled />
+                    <div class="field-note">Email address cannot be changed here.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label"></label>
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="Enter your phone number" />
+                    <span asp-validation-for="PhoneNumber"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Account Role</label>
+                    <input value="@Model.Role" class="form-control" disabled />
+                    <div class="field-note">Your account role is managed by the system.</div>
+                </div>
+
+            </div>
+
+            <div class="profile-actions">
+                <a asp-controller="User" asp-action="Index" class="btn btn-profile btn-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-profile btn-save">
+                    <i class="bi bi-check2-circle me-1"></i>
+                    Save Changes
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>a

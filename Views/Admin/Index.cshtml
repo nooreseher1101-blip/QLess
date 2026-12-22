@@ -1,1126 +1,789 @@
-﻿@{
+﻿@model QLessProject.ViewModels.AdminDashboardViewModel
+
+@{
     ViewData["Title"] = "Admin Dashboard";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
 @section Styles {
     <style>
-        :root {
-            --dark-navy: #0B1F33;
-            --primary-navy: #17365D;
-            --secondary-blue: #456789;
-            --light-bg: #F3F5F8;
-            --text-dark: #263238;
-            --text-muted: #6C757D;
-            --sidebar-width: 250px;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--light-bg);
-            color: var(--text-dark);
-        }
-
-        /* SIDEBAR */
-
-        .sidebar {
-            width: var(--sidebar-width);
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background-color: var(--dark-navy);
-            padding: 25px 17px;
-            z-index: 1000;
-            overflow-y: auto;
-        }
-
-        .brand {
-            color: white;
-            font-size: 26px;
-            font-weight: 800;
-            text-decoration: none;
-            display: block;
-            padding: 0 12px 30px;
-            border-bottom: 1px solid #29445F;
-        }
-
-            .brand i {
-                color: #AFC8E8;
-                margin-right: 7px;
-            }
-
-        .sidebar-label {
-            color: #8295AA;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            margin: 28px 12px 12px;
-        }
-
-        .sidebar-menu {
-            list-style: none;
-            padding: 0;
-        }
-
-            .sidebar-menu li {
-                margin-bottom: 6px;
-            }
-
-            .sidebar-menu a {
-                display: flex;
-                align-items: center;
-                color: #C2CEDA;
-                text-decoration: none;
-                padding: 12px 14px;
-                border-radius: 8px;
-                font-size: 13px;
-                font-weight: 500;
-                transition: 0.3s;
-            }
-
-                .sidebar-menu a i {
-                    font-size: 17px;
-                    margin-right: 13px;
-                    width: 20px;
-                }
-
-                .sidebar-menu a:hover,
-                .sidebar-menu a.active {
-                    background-color: #17365D;
-                    color: white;
-                }
-
-                .sidebar-menu a.active {
-                    border-left: 3px solid #AFC8E8;
-                }
-
-        .sidebar-bottom {
-            border-top: 1px solid #29445F;
-            padding-top: 15px;
-            margin-top: 30px;
-        }
-
-        /* MAIN CONTENT */
-
-        .main-content {
-            margin-left: var(--sidebar-width);
+        .dashboard-content {
+            padding: 28px 32px;
+            background: #EDF2F7;
             min-height: 100vh;
         }
 
-        /* TOPBAR */
+        /* WELCOME BANNER */
 
-        .topbar {
-            height: 78px;
-            background-color: white;
-            border-bottom: 1px solid #E8ECF1;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 35px;
-            position: sticky;
-            top: 0;
-            z-index: 900;
-        }
-
-        .page-title h5 {
-            color: var(--dark-navy);
-            font-size: 18px;
-            font-weight: 750;
-            margin-bottom: 4px;
-        }
-
-        .page-title small {
-            color: var(--text-muted);
-            font-size: 11px;
-        }
-
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .notification-btn {
-            position: relative;
-            color: var(--secondary-blue);
-            font-size: 21px;
-            text-decoration: none;
-        }
-
-        .notification-dot {
-            position: absolute;
-            width: 7px;
-            height: 7px;
-            background-color: #DC3545;
-            border-radius: 50%;
-            top: 2px;
-            right: 0;
-        }
-
-        .admin-profile {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .profile-avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background-color: #EAF0F7;
-            color: var(--primary-navy);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-        }
-
-        .profile-info h6 {
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 3px;
-        }
-
-        .profile-info small {
-            color: var(--text-muted);
-            font-size: 10px;
-        }
-
-        /* DASHBOARD CONTENT */
-
-        .dashboard-content {
-            padding: 30px 35px;
-        }
-
-        .welcome-section {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .welcome-banner {
+            background: linear-gradient(115deg, #0B1F33 0%, #17365D 65%, #294F78 100%);
+            border-radius: 15px;
+            padding: 28px 30px;
             margin-bottom: 30px;
-        }
-
-            .welcome-section h3 {
-                font-size: 23px;
-                font-weight: 800;
-                color: var(--dark-navy);
-                margin-bottom: 7px;
-            }
-
-            .welcome-section p {
-                color: var(--text-muted);
-                font-size: 13px;
-                margin: 0;
-            }
-
-        .date-label {
-            background-color: white;
-            border: 1px solid #E4E9EF;
-            padding: 10px 15px;
-            border-radius: 8px;
-            color: var(--secondary-blue);
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        /* ANALYTICS SECTION */
-
-        .analytics-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 17px;
-        }
-
-            .analytics-heading h5 {
-                color: var(--dark-navy);
-                font-size: 16px;
-                font-weight: 750;
-                margin-bottom: 5px;
-            }
-
-            .analytics-heading p {
-                color: var(--text-muted);
-                font-size: 11px;
-                margin: 0;
-            }
-
-        .analytics-period {
-            background: white;
-            color: var(--secondary-blue);
-            border: 1px solid #E2E7ED;
-            border-radius: 7px;
-            padding: 8px 12px;
-            font-size: 11px;
-            font-weight: 600;
-            outline: none;
-        }
-
-        .analytics-card {
-            background: white;
-            border: 1px solid #E8ECF1;
-            border-radius: 14px;
-            padding: 22px;
-            height: 100%;
             position: relative;
             overflow: hidden;
-            transition: 0.3s;
+            box-shadow: 0 8px 22px rgba(11, 31, 51, 0.13);
         }
 
-            .analytics-card:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 10px 28px rgba(11,31,51,0.09);
-            }
-
-            .analytics-card::before {
+            .welcome-banner::before {
                 content: "";
                 position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 4px;
-                background: var(--card-color);
+                width: 230px;
+                height: 230px;
+                border: 35px solid rgba(255,255,255,0.045);
+                border-radius: 50%;
+                right: 65px;
+                top: -115px;
             }
 
-        .analytics-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            .welcome-banner::after {
+                content: "";
+                position: absolute;
+                width: 150px;
+                height: 150px;
+                background: rgba(255,255,255,0.035);
+                border-radius: 50%;
+                right: -25px;
+                bottom: -85px;
+            }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
         }
 
-        .analytics-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 21px;
-            background: var(--icon-bg);
-            color: var(--card-color);
-        }
-
-        .analytics-badge {
-            font-size: 10px;
+        .welcome-label {
+            color: #AFC8E8;
+            font-size: 11px;
             font-weight: 700;
-            padding: 6px 9px;
-            border-radius: 20px;
-            background: var(--icon-bg);
-            color: var(--card-color);
-        }
-
-        .analytics-label {
-            color: #6C757D;
-            font-size: 12px;
-            font-weight: 600;
-            margin-top: 20px;
-            margin-bottom: 8px;
-        }
-
-        .analytics-value {
-            color: #0B1F33;
-            font-size: 30px;
-            font-weight: 800;
-            letter-spacing: -1px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
             margin-bottom: 10px;
         }
 
-        .analytics-progress {
-            height: 5px;
-            background: #EDF0F4;
-            border-radius: 10px;
-            margin-top: 12px;
-            overflow: hidden;
+        .welcome-banner h3 {
+            color: #FFFFFF;
+            font-size: 25px;
+            font-weight: 750;
+            margin-bottom: 8px;
         }
 
-        .analytics-progress-bar {
-            height: 100%;
-            border-radius: 10px;
-            background: var(--card-color);
+        .welcome-banner p {
+            color: #D1DCE9;
+            font-size: 13px;
+            margin: 0;
         }
 
-        .analytics-footer {
+        .welcome-icon {
+            position: absolute;
+            right: 35px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 75px;
+            height: 75px;
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 34px;
+        }
+
+        /* SECTION HEADINGS */
+
+        .dashboard-section {
+            margin-bottom: 29px;
+        }
+
+        .section-heading {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 10px;
-            color: #6C757D;
-            margin-top: 15px;
+            margin-bottom: 16px;
         }
 
-        /* SECTION CARDS */
+            .section-heading h5 {
+                color: #0B1F33;
+                font-size: 16px;
+                font-weight: 750;
+                margin: 0;
+            }
 
-        .content-card {
-            background-color: white;
-            border: 1px solid #E8ECF1;
-            border-radius: 12px;
-            padding: 23px;
+            .section-heading p {
+                color: #8491A2;
+                font-size: 11px;
+                margin: 4px 0 0;
+            }
+
+        /* STATISTICS CARDS */
+
+        .stat-card {
+            background: #FFFFFF;
+            border: 1px solid #E0E7EF;
+            border-radius: 13px;
+            padding: 20px;
             height: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.25s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 9px 22px rgba(11,31,51,0.08);
+                border-color: #CBD8E6;
+            }
+
+            .stat-card::after {
+                content: "";
+                position: absolute;
+                width: 65px;
+                height: 65px;
+                border-radius: 50%;
+                right: -25px;
+                bottom: -35px;
+                background: var(--accent-bg);
+            }
+
+        .stat-icon {
+            width: 49px;
+            height: 49px;
+            border-radius: 12px;
+            background: var(--accent-bg);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .stat-info {
+            position: relative;
+            z-index: 1;
+        }
+
+            .stat-info small {
+                display: block;
+                color: #758397;
+                font-size: 11px;
+                font-weight: 600;
+                margin-bottom: 6px;
+            }
+
+            .stat-info h4 {
+                color: #0B1F33;
+                font-size: 27px;
+                font-weight: 800;
+                margin: 0;
+                line-height: 1;
+            }
+
+        .stat-departments {
+            --accent: #315F91;
+            --accent-bg: #E5EFFA;
+        }
+
+        .stat-counters {
+            --accent: #168A91;
+            --accent-bg: #E0F4F2;
+        }
+
+        .stat-staff {
+            --accent: #8061B0;
+            --accent-bg: #F0EAF9;
+        }
+
+        .stat-queues {
+            --accent: #D18A32;
+            --accent-bg: #FFF2DF;
+        }
+
+        /* MAIN DASHBOARD CARD */
+
+        .dashboard-card {
+            background: #FFFFFF;
+            border: 1px solid #DFE6EF;
+            border-radius: 13px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(11,31,51,0.035);
+        }
+
+        .dashboard-card-header {
+            padding: 19px 22px;
+            background: #FFFFFF;
+            border-bottom: 1px solid #E9EEF4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .card-heading {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-bottom: 22px;
+            gap: 11px;
         }
 
-            .card-heading h5 {
-                color: var(--dark-navy);
-                font-size: 15px;
-                font-weight: 750;
-                margin: 0;
-            }
+        .card-heading-icon {
+            width: 36px;
+            height: 36px;
+            background: #EAF0F7;
+            color: #17365D;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
 
-        .view-link {
-            color: var(--secondary-blue);
+        .card-heading h5 {
+            color: #0B1F33;
+            font-size: 14px;
+            font-weight: 750;
+            margin: 0;
+        }
+
+        .card-heading small {
+            display: block;
+            color: #8794A5;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .view-all-link {
+            color: #315F91;
+            background: #EDF3FA;
+            padding: 8px 12px;
+            border-radius: 7px;
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
             text-decoration: none;
+            transition: 0.2s;
         }
 
-            .view-link:hover {
-                color: var(--dark-navy);
+            .view-all-link:hover {
+                background: #17365D;
+                color: #FFFFFF;
             }
 
         /* QUEUE TABLE */
 
-        .table {
+        .dashboard-table {
+            width: 100%;
+            margin: 0;
             vertical-align: middle;
-            min-width: 570px;
         }
 
-            .table thead th {
-                background-color: #F5F7FA;
-                color: var(--text-muted);
+            .dashboard-table thead th {
+                background: #F1F5F9;
+                color: #65758A;
                 font-size: 10px;
-                font-weight: 700;
-                padding: 13px 12px;
+                font-weight: 750;
+                text-transform: uppercase;
+                letter-spacing: 0.55px;
+                padding: 15px 19px;
+                white-space: nowrap;
                 border: none;
+            }
+
+            .dashboard-table tbody td {
+                color: #526174;
+                font-size: 12px;
+                padding: 16px 19px;
+                border-bottom: 1px solid #EDF1F5;
                 white-space: nowrap;
             }
 
-            .table tbody td {
-                padding: 15px 12px;
-                font-size: 11px;
-                color: var(--text-dark);
-                border-bottom: 1px solid #EDF0F4;
-            }
-
-            .table tbody tr:last-child td {
+            .dashboard-table tbody tr:last-child td {
                 border-bottom: none;
             }
 
-        .token-number {
+            .dashboard-table tbody tr {
+                transition: background 0.2s;
+            }
+
+                .dashboard-table tbody tr:hover {
+                    background: #F7F9FC;
+                }
+
+        .department-name {
+            color: #0B1F33;
             font-weight: 700;
-            color: var(--primary-navy);
         }
 
-        .status {
-            display: inline-block;
-            padding: 5px 10px;
-            border-radius: 20px;
+        .counter-name {
+            color: #315F91;
+            font-weight: 650;
+        }
+
+        .staff-name {
+            color: #526174;
+        }
+
+        .count-value {
+            color: #0B1F33;
+            font-weight: 750;
+            font-size: 13px;
+        }
+
+        /* QUEUE STATUS */
+
+        .queue-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 11px;
+            border-radius: 6px;
             font-size: 10px;
-            font-weight: 600;
+            font-weight: 750;
         }
 
-        .status-waiting {
-            background-color: #FFF3CD;
-            color: #856404;
-        }
+            .queue-status::before {
+                content: "";
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: currentColor;
+            }
 
         .status-serving {
-            background-color: #DCEBFA;
-            color: #174B7A;
-        }
-
-        .status-completed {
-            background-color: #DDF3E5;
+            background: #E3F5EA;
             color: #198754;
         }
 
-        /* DEPARTMENT LIST */
-
-        .department-row {
-            display: flex;
-            align-items: center;
-            padding: 13px 0;
-            border-bottom: 1px solid #EDF0F4;
+        .status-waiting {
+            background: #FFF1D9;
+            color: #B7791F;
         }
 
-            .department-row:last-child {
-                border-bottom: none;
+        .status-idle {
+            background: #EDF1F5;
+            color: #718096;
+        }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 15px;
+            color: #8291A3;
+            font-size: 12px;
+        }
+
+            .empty-state i {
+                display: block;
+                color: #A9B8C8;
+                font-size: 32px;
+                margin-bottom: 12px;
             }
 
-        .department-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 9px;
-            background-color: #EAF0F7;
-            color: var(--primary-navy);
+        /* QUICK ACTIONS */
+
+        .quick-action {
+            background: #FFFFFF;
+            border: 1px solid #DCE5EF;
+            border-radius: 12px;
+            padding: 17px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            height: 100%;
+            color: #17365D;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+            .quick-action:hover {
+                background: #17365D;
+                border-color: #17365D;
+                color: #FFFFFF;
+                transform: translateY(-3px);
+                box-shadow: 0 7px 17px rgba(23,54,93,0.13);
+            }
+
+        .action-icon {
+            width: 41px;
+            height: 41px;
+            border-radius: 10px;
+            background: #EAF0F7;
+            color: #17365D;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 18px;
-            margin-right: 12px;
+            flex-shrink: 0;
+            transition: 0.25s;
         }
 
-        .department-info {
-            flex: 1;
+        .quick-action:hover .action-icon {
+            background: rgba(255,255,255,0.15);
+            color: #FFFFFF;
         }
 
-            .department-info h6 {
-                font-size: 12px;
-                font-weight: 700;
-                margin-bottom: 4px;
-                color: var(--dark-navy);
-            }
-
-            .department-info small {
-                font-size: 10px;
-                color: var(--text-muted);
-            }
-
-        .department-count {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--secondary-blue);
-        }
-
-        /* QUICK ACTIONS */
-
-        .action-btn {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            padding: 14px;
-            background-color: #F5F7FA;
-            border: 1px solid #E8ECF1;
-            border-radius: 9px;
-            text-decoration: none;
-            color: var(--dark-navy);
+        .action-text {
             font-size: 12px;
-            font-weight: 600;
-            margin-bottom: 11px;
-            transition: 0.3s;
+            font-weight: 700;
         }
 
-            .action-btn:hover {
-                background-color: #EAF0F7;
-                color: var(--primary-navy);
-                transform: translateX(3px);
-            }
+        .action-arrow {
+            margin-left: auto;
+            color: #9AA9B9;
+            font-size: 12px;
+            transition: 0.25s;
+        }
 
-            .action-btn i:first-child {
-                font-size: 18px;
-                margin-right: 12px;
-                color: var(--secondary-blue);
-            }
-
-            .action-btn i:last-child {
-                margin-left: auto;
-                font-size: 14px;
-            }
+        .quick-action:hover .action-arrow {
+            color: #FFFFFF;
+            transform: translateX(3px);
+        }
 
         /* RESPONSIVE */
 
         @@media (max-width: 991px) {
-
-            .sidebar {
-                width: 70px;
-                padding: 20px 10px;
+            .dashboard-content {
+                padding: 23px 20px;
             }
 
-            .brand {
-                font-size: 0;
-                padding: 0 12px 25px;
-            }
-
-                .brand i {
-                    font-size: 25px;
-                }
-
-            .sidebar-label,
-            .sidebar-menu span {
-                display: none;
-            }
-
-            .sidebar-menu a {
-                justify-content: center;
-                padding: 13px 5px;
-            }
-
-                .sidebar-menu a i {
-                    margin: 0;
-                    font-size: 20px;
-                }
-
-            .main-content {
-                margin-left: 70px;
-            }
-
-            .sidebar-bottom {
-                margin-top: 20px;
+            .welcome-icon {
+                right: 25px;
             }
         }
 
         @@media (max-width: 576px) {
-
-            .topbar {
-                padding: 0 15px;
-            }
-
             .dashboard-content {
-                padding: 22px 15px;
+                padding: 17px 12px;
             }
 
-            .profile-info {
-                display: none;
+            .welcome-banner {
+                padding: 23px 20px;
             }
 
-            .welcome-section {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 15px;
-            }
-
-                .welcome-section h3 {
+                .welcome-banner h3 {
                     font-size: 20px;
                 }
 
-            .date-label {
+            .welcome-icon {
+                display: none;
+            }
+
+            .stat-card {
+                padding: 14px;
+                gap: 10px;
+            }
+
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+
+            .stat-info small {
                 font-size: 10px;
             }
 
-            .content-card {
-                padding: 17px;
+            .stat-info h4 {
+                font-size: 23px;
             }
 
-            .analytics-card {
-                padding: 16px;
+            .dashboard-card-header {
+                padding: 15px;
             }
 
-            .analytics-value {
-                font-size: 25px;
-            }
-
-            .analytics-heading {
-                align-items: flex-start;
-                gap: 12px;
+            .dashboard-table thead th,
+            .dashboard-table tbody td {
+                padding: 13px;
             }
         }
     </style>
 }
 
-<section class="dashboard-content">
+<section class="dashboard-content portal-dashboard">
 
+    <!-- WELCOME BANNER -->
 
-    <!-- WELCOME SECTION -->
+    <div class="welcome-banner">
+        <div class="welcome-content">
+            <div class="welcome-label">QLess Administration</div>
 
-    <div class="welcome-section">
-
-        <div>
-
-            <h3>Welcome, @(User.FindFirst("FullName")?.Value ?? "Administrator")!</h3>
-
-            <p>
-                Here's what's happening across your university today.
-            </p>
-
-        </div>
-
-        <div class="date-label">
-            <i class="bi bi-calendar3 me-2"></i>
-            Dashboard Overview
-        </div>
-
-    </div>
-
-
-    <!-- ANALYTICS HEADING -->
-
-    <div class="analytics-heading">
-
-        <div>
-
-            <h5>System Overview</h5>
+            <h3>
+                Welcome, @(User.FindFirst("FullName")?.Value ?? "Administrator")!
+            </h3>
 
             <p>
-                Key statistics across all university departments
+                Monitor your university queues and manage your system from one place.
             </p>
-
         </div>
 
-        <select class="analytics-period">
-            <option>Today</option>
-            <option>This Week</option>
-            <option>This Month</option>
-        </select>
-
+        <div class="welcome-icon">
+            <i class="bi bi-grid-1x2-fill"></i>
+        </div>
     </div>
 
 
-    <!-- ANALYTICS CARDS -->
+    <!-- STATISTICS -->
 
-    <div class="row g-3 mb-4">
+    <div class="dashboard-section">
 
+        <div class="section-heading">
+            <div>
+                <h5>System Overview</h5>
+                <p>Summary of your queue management system</p>
+            </div>
+        </div>
 
-        <!-- TOTAL DEPARTMENTS -->
+        <div class="row g-3">
 
-        <div class="col-6 col-xl-3">
-
-            <div class="analytics-card"
-                 style="--card-color:#456789; --icon-bg:#EAF0F7;">
-
-                <div class="analytics-header">
-
-                    <div class="analytics-icon">
-                        <i class="bi bi-diagram-3"></i>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card stat-departments">
+                    <div class="stat-icon">
+                        <i class="bi bi-diagram-3-fill"></i>
                     </div>
 
-                    <span class="analytics-badge">
-                        <i class="bi bi-check-circle-fill"></i> Active
-                    </span>
-
-                </div>
-
-                <div class="analytics-label">
-                    Total Departments
-                </div>
-
-                <div class="analytics-value">08</div>
-
-                <div class="analytics-progress">
-                    <div class="analytics-progress-bar"
-                         style="width:80%">
+                    <div class="stat-info">
+                        <small>Total Departments</small>
+                        <h4>@Model.TotalDepartments</h4>
                     </div>
                 </div>
+            </div>
 
-                <div class="analytics-footer">
-                    <span>University departments</span>
-                    <span>08 Total</span>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card stat-counters">
+                    <div class="stat-icon">
+                        <i class="bi bi-display-fill"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <small>Total Counters</small>
+                        <h4>@Model.TotalCounters</h4>
+                    </div>
                 </div>
+            </div>
 
+            <div class="col-6 col-xl-3">
+                <div class="stat-card stat-staff">
+                    <div class="stat-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <small>Total Staff</small>
+                        <h4>@Model.TotalStaff</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="stat-card stat-queues">
+                    <div class="stat-icon">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <small>Active Queues</small>
+                        <h4>@Model.ActiveQueues</h4>
+                    </div>
+                </div>
             </div>
 
         </div>
-
-
-        <!-- TOTAL COUNTERS -->
-
-        <div class="col-6 col-xl-3">
-
-            <div class="analytics-card"
-                 style="--card-color:#198754; --icon-bg:#E5F4EC;">
-
-                <div class="analytics-header">
-
-                    <div class="analytics-icon">
-                        <i class="bi bi-display"></i>
-                    </div>
-
-                    <span class="analytics-badge">
-                        <i class="bi bi-check-circle-fill"></i> Active
-                    </span>
-
-                </div>
-
-                <div class="analytics-label">
-                    Total Counters
-                </div>
-
-                <div class="analytics-value">24</div>
-
-                <div class="analytics-progress">
-                    <div class="analytics-progress-bar"
-                         style="width:75%">
-                    </div>
-                </div>
-
-                <div class="analytics-footer">
-                    <span>Across all departments</span>
-                    <span>24 Total</span>
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- REGISTERED STAFF -->
-
-        <div class="col-6 col-xl-3">
-
-            <div class="analytics-card"
-                 style="--card-color:#7652A5; --icon-bg:#F0EAF8;">
-
-                <div class="analytics-header">
-
-                    <div class="analytics-icon">
-                        <i class="bi bi-people"></i>
-                    </div>
-
-                    <span class="analytics-badge">
-                        <i class="bi bi-person-check-fill"></i> Staff
-                    </span>
-
-                </div>
-
-                <div class="analytics-label">
-                    Registered Staff
-                </div>
-
-                <div class="analytics-value">32</div>
-
-                <div class="analytics-progress">
-                    <div class="analytics-progress-bar"
-                         style="width:65%">
-                    </div>
-                </div>
-
-                <div class="analytics-footer">
-                    <span>Assigned employees</span>
-                    <span>32 Total</span>
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- ACTIVE QUEUES -->
-
-        <div class="col-6 col-xl-3">
-
-            <div class="analytics-card"
-                 style="--card-color:#E69500; --icon-bg:#FFF3E0;">
-
-                <div class="analytics-header">
-
-                    <div class="analytics-icon">
-                        <i class="bi bi-ticket-perforated"></i>
-                    </div>
-
-                    <span class="analytics-badge"
-                          style="color:#B77900; background:#FFF3CD;">
-                        <i class="bi bi-circle-fill"></i> Live
-                    </span>
-
-                </div>
-
-                <div class="analytics-label">
-                    Active Queue Tokens
-                </div>
-
-                <div class="analytics-value">46</div>
-
-                <div class="analytics-progress">
-                    <div class="analytics-progress-bar"
-                         style="width:60%">
-                    </div>
-                </div>
-
-                <div class="analytics-footer">
-                    <span>Currently in queues</span>
-                    <span>46 Active</span>
-                </div>
-
-            </div>
-
-        </div>
-
     </div>
 
 
-    <!-- QUEUE TABLE AND DEPARTMENTS -->
+    <!-- LIVE QUEUE OVERVIEW -->
 
-    <div class="row g-4 mb-4">
+    <div class="dashboard-section">
 
+        <div class="dashboard-card">
 
-        <!-- RECENT QUEUE ACTIVITY -->
-
-        <div class="col-xl-8">
-
-            <div class="content-card">
+            <div class="dashboard-card-header">
 
                 <div class="card-heading">
+                    <div class="card-heading-icon">
+                        <i class="bi bi-activity"></i>
+                    </div>
 
-                    <h5>Recent Queue Activity</h5>
-
-                    <a href="#" class="view-link">
-                        View All
-                        <i class="bi bi-arrow-right ms-1"></i>
-                    </a>
-
+                    <div>
+                        <h5>Live Queue Overview</h5>
+                        <small>Current counter activity and customer status</small>
+                    </div>
                 </div>
 
-
-                <div class="table-responsive">
-
-                    <table class="table mb-0">
-
-                        <thead>
-
-                            <tr>
-                                <th>Token</th>
-                                <th>Department</th>
-                                <th>Counter</th>
-                                <th>Time</th>
-                                <th>Status</th>
-                            </tr>
-
-                        </thead>
-
-
-                        <tbody>
-
-                            <tr>
-
-                                <td class="token-number">A-021</td>
-                                <td>Academic Office</td>
-                                <td>Counter 02</td>
-                                <td>10:15 AM</td>
-
-                                <td>
-                                    <span class="status status-serving">
-                                        Serving
-                                    </span>
-                                </td>
-
-                            </tr>
-
-
-                            <tr>
-
-                                <td class="token-number">F-014</td>
-                                <td>Accounts Office</td>
-                                <td>Counter 01</td>
-                                <td>10:20 AM</td>
-
-                                <td>
-                                    <span class="status status-waiting">
-                                        Waiting
-                                    </span>
-                                </td>
-
-                            </tr>
-
-
-                            <tr>
-
-                                <td class="token-number">E-009</td>
-                                <td>Examination Office</td>
-                                <td>Counter 03</td>
-                                <td>10:25 AM</td>
-
-                                <td>
-                                    <span class="status status-completed">
-                                        Completed
-                                    </span>
-                                </td>
-
-                            </tr>
-
-
-                            <tr>
-
-                                <td class="token-number">S-032</td>
-                                <td>Student Affairs</td>
-                                <td>Counter 01</td>
-                                <td>10:30 AM</td>
-
-                                <td>
-                                    <span class="status status-waiting">
-                                        Waiting
-                                    </span>
-                                </td>
-
-                            </tr>
-
-
-                            <tr>
-
-                                <td class="token-number">A-022</td>
-                                <td>Academic Office</td>
-                                <td>Counter 01</td>
-                                <td>10:35 AM</td>
-
-                                <td>
-                                    <span class="status status-serving">
-                                        Serving
-                                    </span>
-                                </td>
-
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
+                <a asp-controller="AdminQueue"
+                   asp-action="AllQueues"
+                   class="view-all-link">
+                    View All <i class="bi bi-arrow-right ms-1"></i>
+                </a>
 
             </div>
 
-        </div>
+            <div class="table-responsive">
 
+                <table class="table dashboard-table">
 
-        <!-- DEPARTMENTS -->
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Counter</th>
+                            <th>Assigned Staff</th>
+                            <th>Waiting</th>
+                            <th>Serving</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
 
-        <div class="col-xl-4">
+                    <tbody>
 
-            <div class="content-card">
+                        @if (Model.QueueOverview.Any())
+                        {
+                            @foreach (var queue in Model.QueueOverview)
+                            {
+                                <tr>
 
-                <div class="card-heading">
+                                    <td class="department-name">
+                                        @queue.DepartmentName
+                                    </td>
 
-                    <h5>Departments</h5>
+                                    <td class="counter-name">
+                                        @queue.CounterName
+                                    </td>
 
-                    <a href="/Department/Index" class="view-link">
-                        Manage
-                    </a>
-                </div>
+                                    <td class="staff-name">
+                                        <i class="bi bi-person-circle me-1 text-secondary"></i>
+                                        @queue.AssignedStaff
+                                    </td>
 
+                                    <td class="count-value">
+                                        @queue.WaitingCount
+                                    </td>
 
-                <div class="department-row">
+                                    <td class="count-value">
+                                        @queue.ServingCount
+                                    </td>
 
-                    <div class="department-icon">
-                        <i class="bi bi-mortarboard"></i>
-                    </div>
+                                    <td>
+                                        @if (queue.Status == "Serving")
+                                        {
+                                            <span class="queue-status status-serving">
+                                                Serving
+                                            </span>
+                                        }
+                                        else if (queue.Status == "Waiting")
+                                        {
+                                            <span class="queue-status status-waiting">
+                                                Waiting
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="queue-status status-idle">
+                                                Idle
+                                            </span>
+                                        }
+                                    </td>
 
-                    <div class="department-info">
-                        <h6>Academic Office</h6>
-                        <small>4 Counters</small>
-                    </div>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <i class="bi bi-inbox"></i>
+                                        No active departments or counters found.
+                                    </div>
+                                </td>
+                            </tr>
+                        }
 
-                    <span class="department-count">12</span>
+                    </tbody>
 
-                </div>
-
-
-                <div class="department-row">
-
-                    <div class="department-icon">
-                        <i class="bi bi-cash-stack"></i>
-                    </div>
-
-                    <div class="department-info">
-                        <h6>Accounts Office</h6>
-                        <small>3 Counters</small>
-                    </div>
-
-                    <span class="department-count">08</span>
-
-                </div>
-
-
-                <div class="department-row">
-
-                    <div class="department-icon">
-                        <i class="bi bi-person-badge"></i>
-                    </div>
-
-                    <div class="department-info">
-                        <h6>Student Affairs</h6>
-                        <small>2 Counters</small>
-                    </div>
-
-                    <span class="department-count">15</span>
-
-                </div>
-
-
-                <div class="department-row">
-
-                    <div class="department-icon">
-                        <i class="bi bi-patch-check"></i>
-                    </div>
-
-                    <div class="department-info">
-                        <h6>Examination Office</h6>
-                        <small>3 Counters</small>
-                    </div>
-
-                    <span class="department-count">11</span>
-
-                </div>
+                </table>
 
             </div>
-
         </div>
-
     </div>
 
 
     <!-- QUICK ACTIONS -->
 
-    <div class="row g-4">
+    <div class="dashboard-section">
 
-        <div class="col-12">
+        <div class="section-heading">
+            <div>
+                <h5>Quick Actions</h5>
+                <p>Quick access to important management sections</p>
+            </div>
+        </div>
 
-            <div class="content-card">
+        <div class="row g-3">
 
-                <div class="card-heading">
-                    <h5>Quick Actions</h5>
-                </div>
+            <div class="col-sm-6 col-xl-3">
+                <a asp-controller="Department"
+                   asp-action="Create"
+                   class="quick-action">
 
+                    <span class="action-icon">
+                        <i class="bi bi-plus-circle-fill"></i>
+                    </span>
 
-                <div class="row g-3">
+                    <span class="action-text">Add Department</span>
 
-                    <div class="col-md-6 col-lg-3">
+                    <i class="bi bi-chevron-right action-arrow"></i>
+                </a>
+            </div>
 
-                        <a href="/Department/Create" class="action-btn">
-                            <i class="bi bi-plus-circle"></i>
-                            Add Department
-                            <i class="bi bi-chevron-right"></i>
-                        </a>
+            <div class="col-sm-6 col-xl-3">
+                <a asp-controller="Counter"
+                   asp-action="Index"
+                   class="quick-action">
 
-                    </div>
+                    <span class="action-icon">
+                        <i class="bi bi-display-fill"></i>
+                    </span>
 
+                    <span class="action-text">Manage Counters</span>
 
-                    <div class="col-md-6 col-lg-3">
+                    <i class="bi bi-chevron-right action-arrow"></i>
+                </a>
+            </div>
 
-                        <a href="#" class="action-btn">
-                            <i class="bi bi-display"></i>
-                            Manage Counters
-                            <i class="bi bi-chevron-right"></i>
-                        </a>
+            <div class="col-sm-6 col-xl-3">
+                <a asp-controller="AdminStaff"
+                   asp-action="Index"
+                   class="quick-action">
 
-                    </div>
+                    <span class="action-icon">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </span>
 
+                    <span class="action-text">Manage Staff</span>
 
-                    <div class="col-md-6 col-lg-3">
+                    <i class="bi bi-chevron-right action-arrow"></i>
+                </a>
+            </div>
 
-                        <a href="#" class="action-btn">
-                            <i class="bi bi-person-plus"></i>
-                            Add Staff Member
-                            <i class="bi bi-chevron-right"></i>
-                        </a>
+            <div class="col-sm-6 col-xl-3">
+                <a asp-controller="AdminUser"
+                   asp-action="Index"
+                   class="quick-action">
 
-                    </div>
+                    <span class="action-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </span>
 
+                    <span class="action-text">Manage Users</span>
 
-                    <div class="col-md-6 col-lg-3">
-
-                        <a href="#" class="action-btn">
-                            <i class="bi bi-bar-chart-line"></i>
-                            View Reports
-                            <i class="bi bi-chevron-right"></i>
-                        </a>
-
-                    </div>
-
-                </div>
-
+                    <i class="bi bi-chevron-right action-arrow"></i>
+                </a>
             </div>
 
         </div>
-
     </div>
-
 
 </section>

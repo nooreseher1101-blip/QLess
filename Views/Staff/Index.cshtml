@@ -1,443 +1,300 @@
-﻿
-@model QLessProject.ViewModels.StaffDashboardViewModel
+﻿@model QLessProject.ViewModels.StaffDashboardViewModel
 
 @{
     Layout = "_StaffLayout";
-
     ViewData["Title"] = "Staff Dashboard";
-    ViewData["Subtitle"] = "Manage your counter and serve customers efficiently.";
+    ViewData["Subtitle"] = "Your staff workspace.";
 
     var fullName = Model.FullName;
 }
 
 <style>
-    /* Welcome Section */
+    .staff-dashboard {
+        color: #26384d;
+        padding-bottom: 25px;
+    }
 
-    .welcome-section h4 {
+    .welcome-panel {
+        background: linear-gradient(115deg, #102b49, #234c75);
+        border-radius: 16px;
+        padding: 30px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 22px;
+    }
+
+        .welcome-panel::after {
+            content: "";
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border: 35px solid rgba(255,255,255,.06);
+            border-radius: 50%;
+            right: -55px;
+            top: -95px;
+        }
+
+    .welcome-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255,255,255,.12);
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .4px;
+        margin-bottom: 14px;
+    }
+
+    .welcome-panel h3 {
+        font-size: 24px;
         font-weight: 750;
-        color: #142b4a;
+        margin-bottom: 8px;
     }
 
-    .welcome-section p {
-        color: #78869a;
+    .welcome-panel p {
+        color: #d0ddeb;
+        font-size: 13px;
+        margin: 0;
+        max-width: 540px;
+        line-height: 1.6;
     }
 
-    /* Statistics */
-
-    .stat-card {
-        background: white;
-        padding: 22px;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-        height: 100%;
+    .dashboard-section-title {
+        color: #193451;
+        font-size: 15px;
+        font-weight: 750;
+        margin-bottom: 13px;
     }
 
-    .stat-icon {
+    .counter-info-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: #fff;
+        border: 1px solid #e9edf2;
+        border-radius: 13px;
+        padding: 19px;
+        box-shadow: 0 3px 12px rgba(22,42,65,.035);
+    }
+
+    .counter-info-icon {
         width: 45px;
         height: 45px;
-        border-radius: 10px;
+        min-width: 45px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 21px;
-        margin-bottom: 15px;
+        border-radius: 11px;
+        background: #eaf0f8;
+        color: #315b88;
+        font-size: 19px;
     }
 
-    .stat-card h3 {
-        font-size: 27px;
-        font-weight: 700;
-        color: #142b4a;
-    }
-
-    .stat-card p {
-        color: #78869a;
-        font-size: 14px;
-        margin-bottom: 0;
-    }
-
-    /* General Cards */
-
-    .content-card {
-        background: white;
-        padding: 24px;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
-        height: 100%;
-    }
-
-    .section-title {
-        font-size: 17px;
-        font-weight: 650;
-        color: #142b4a;
-        margin-bottom: 20px;
-    }
-
-    /* Current Token */
-
-    .current-token {
-        background: #f2f5f9;
-        border-radius: 12px;
-        padding: 25px;
-        text-align: center;
-        margin-bottom: 20px;
-    }
-
-    .token-number {
-        font-size: 42px;
+    .counter-info-label {
+        color: #8491a1;
+        font-size: 10px;
         font-weight: 750;
-        color: #142b4a;
-        margin: 8px 0;
-    }
-
-    .token-label {
-        font-size: 13px;
-        color: #7a8798;
-    }
-
-    /* Table */
-
-    .queue-table th {
-        color: #7b8797;
-        font-size: 12px;
-        font-weight: 600;
         text-transform: uppercase;
-        border-bottom: 1px solid #edf0f4;
-        white-space: nowrap;
+        letter-spacing: .5px;
+        margin-bottom: 5px;
     }
 
-    .queue-table td {
-        padding: 15px 10px;
+    .counter-info-value {
+        color: #20364f;
         font-size: 14px;
-        vertical-align: middle;
+        font-weight: 750;
+        margin: 0;
     }
 
-    .badge-waiting {
-        background: #fff3d8;
-        color: #a66a00;
-        padding: 6px 10px;
-        border-radius: 20px;
+    .quick-link-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: #fff;
+        border: 1px solid #e9edf2;
+        border-radius: 12px;
+        padding: 17px;
+        height: 100%;
+        text-decoration: none;
+        box-shadow: 0 3px 12px rgba(22,42,65,.035);
+        transition: .2s ease;
     }
 
-    .badge-serving {
-        background: #e0f4e9;
-        color: #23834c;
-        padding: 6px 10px;
-        border-radius: 20px;
-    }
-
-    .empty-state {
-        text-align: center;
-        padding: 35px 15px;
-        color: #78869a;
-    }
-
-        .empty-state i {
-            font-size: 35px;
-            display: block;
-            margin-bottom: 10px;
+        .quick-link-card:hover {
+            border-color: #cbd9e8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(22,42,65,.07);
         }
 
-    @@media(max-width: 768px) {
-        .content-card {
-            padding: 18px;
+    .quick-link-icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: 18px;
+    }
+
+        .quick-link-icon.queue {
+            background: #eaf0f8;
+            color: #315b88;
         }
 
-        .token-number {
-            font-size: 34px;
+        .quick-link-icon.history {
+            background: #e7f4ec;
+            color: #288054;
         }
+
+    .quick-link-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+        .quick-link-text h6 {
+            color: #20364f;
+            font-size: 13px;
+            font-weight: 750;
+            margin-bottom: 4px;
+        }
+
+        .quick-link-text p {
+            color: #8491a1;
+            font-size: 11px;
+            margin: 0;
+        }
+
+    .quick-link-arrow {
+        color: #91a0b0;
+        font-size: 15px;
+    }
+
+    @@media (max-width: 768px) {
+        .welcome-panel {
+            padding: 23px 20px;
+        }
+
+            .welcome-panel h3 {
+                font-size: 21px;
+            }
     }
 </style>
 
-<!-- Welcome Section -->
+<div class="staff-dashboard">
 
-<div class="welcome-section mb-4">
+    <!-- Welcome -->
+    <div class="welcome-panel">
 
-    <h4>Welcome Back, @fullName!</h4>
-
-    <p>
-        Here's an overview of your assigned counter activity.
-    </p>
-
-</div>
-
-
-<!-- Department and Counter -->
-
-<div class="row g-3 mb-4">
-
-    <div class="col-md-6">
-
-        <div class="stat-card d-flex align-items-center gap-3">
-
-            <div class="stat-icon"
-                 style="background:#e8eef7;color:#142b4a;">
-
-                <i class="bi bi-building"></i>
-
-            </div>
-
-            <div>
-                <p>Assigned Department</p>
-
-                <h5 class="fw-bold mb-0">
-                    @(Model.Department?.Name ?? "Not Assigned")
-                </h5>
-            </div>
-
+        <div class="welcome-label">
+            <i class="bi bi-person-badge"></i>
+            STAFF PORTAL
         </div>
+
+        <h3>Welcome Back, @fullName!</h3>
+
+        <p>
+            Welcome to your QLess staff workspace.
+            Access your assigned counter, manage customer queues
+            and review your completed services.
+        </p>
 
     </div>
 
-    <div class="col-md-6">
+    <!-- Assigned Counter Information -->
+    <div class="mb-4">
 
-        <div class="stat-card d-flex align-items-center gap-3">
+        <h6 class="dashboard-section-title">My Assignment</h6>
 
-            <div class="stat-icon"
-                 style="background:#e4f3ec;color:#23834c;">
+        <div class="row g-3">
 
-                <i class="bi bi-display"></i>
+            <div class="col-md-6">
+                <div class="counter-info-card">
 
-            </div>
-
-            <div>
-                <p>Assigned Counter</p>
-
-                <h5 class="fw-bold mb-0">
-                    @(Model.Counter?.Name ?? "Not Assigned")
-                </h5>
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- Statistics -->
-
-<div class="row g-3 mb-4">
-
-    <div class="col-md-4">
-
-        <div class="stat-card">
-
-            <div class="stat-icon"
-                 style="background:#fff3dc;color:#c38b24;">
-
-                <i class="bi bi-hourglass-split"></i>
-
-            </div>
-
-            <h3>@Model.WaitingCount</h3>
-
-            <p>Customers Waiting</p>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-4">
-
-        <div class="stat-card">
-
-            <div class="stat-icon"
-                 style="background:#e0f4e9;color:#23834c;">
-
-                <i class="bi bi-check-circle"></i>
-
-            </div>
-
-            <h3>@Model.CompletedCount</h3>
-
-            <p>Completed Tickets</p>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-4">
-
-        <div class="stat-card">
-
-            <div class="stat-icon"
-                 style="background:#e8eef7;color:#142b4a;">
-
-                <i class="bi bi-person-check"></i>
-
-            </div>
-
-            <h3>
-                @(Model.ServingTicket != null ? 1 : 0)
-            </h3>
-
-            <p>Currently Serving</p>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- Queue Management -->
-
-<div class="row g-4 mb-4">
-
-    <!-- Currently Serving -->
-
-    <div class="col-lg-5" id="myCounter">
-
-        <div class="content-card">
-
-            <h5 class="section-title">
-
-                <i class="bi bi-person-badge me-2"></i>
-
-                Currently Serving
-
-            </h5>
-
-            @if (Model.ServingTicket != null)
-            {
-                <div class="current-token">
-
-                    <span class="token-label">
-                        CURRENT TOKEN NUMBER
-                    </span>
-
-                    <div class="token-number">
-                        @Model.ServingTicket.TicketNumber
+                    <div class="counter-info-icon">
+                        <i class="bi bi-building"></i>
                     </div>
 
-                    <span class="badge-serving">
-                        Serving
-                    </span>
-
-                    <hr />
-
-                    <h6 class="fw-bold mb-1">
-                        @Model.ServingTicket.Department?.Name
-                    </h6>
-
-                    <small class="text-secondary">
-                        @Model.ServingTicket.Counter?.Name
-                    </small>
+                    <div>
+                        <div class="counter-info-label">Department</div>
+                        <p class="counter-info-value">
+                            @(Model.Department?.Name ?? "Not Assigned")
+                        </p>
+                    </div>
 
                 </div>
-            }
-            else
-            {
-                <div class="empty-state">
+            </div>
 
-                    <i class="bi bi-ticket-perforated"></i>
+            <div class="col-md-6">
+                <div class="counter-info-card">
 
-                    <h6>No Active Ticket</h6>
+                    <div class="counter-info-icon">
+                        <i class="bi bi-display"></i>
+                    </div>
 
-                    <p class="mb-0">
-                        No customer is currently being served.
-                    </p>
+                    <div>
+                        <div class="counter-info-label">My Counter</div>
+                        <p class="counter-info-value">
+                            @(Model.Counter?.Name ?? "Not Assigned")
+                        </p>
+                    </div>
 
                 </div>
-            }
+            </div>
 
         </div>
 
     </div>
 
+    <!-- Quick Navigation -->
+    <div>
 
-    <!-- Waiting Queue -->
+        <h6 class="dashboard-section-title">Quick Access</h6>
 
-    <div class="col-lg-7" id="queue">
+        <div class="row g-3">
 
-        <div class="content-card">
+            <div class="col-md-6">
 
-            <div class="d-flex justify-content-between
-                        align-items-center mb-3">
+                <a asp-controller="Staff"
+                   asp-action="Index"
+                   class="quick-link-card">
 
-                <h5 class="section-title mb-0">
+                    <div class="quick-link-icon queue">
+                        <i class="bi bi-list-check"></i>
+                    </div>
 
-                    <i class="bi bi-list-ol me-2"></i>
+                    <div class="quick-link-text">
+                        <h6>Queue Management</h6>
+                        <p>Call customers and manage your waiting queue.</p>
+                    </div>
 
-                    Waiting Queue
+                    <i class="bi bi-arrow-right quick-link-arrow"></i>
 
-                </h5>
-
-                <span class="badge bg-light text-dark">
-                    @Model.WaitingCount Waiting
-                </span>
+                </a>
 
             </div>
 
+            <div class="col-md-6">
 
-            <div class="table-responsive">
+                <a asp-controller="Staff"
+                   asp-action="ServiceHistory"
+                   class="quick-link-card">
 
-                <table class="table queue-table">
+                    <div class="quick-link-icon history">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
 
-                    <thead>
+                    <div class="quick-link-text">
+                        <h6>Service History</h6>
+                        <p>View your previously completed customer tickets.</p>
+                    </div>
 
-                        <tr>
-                            <th>Token</th>
-                            <th>Department</th>
-                            <th>Arrival</th>
-                            <th>Status</th>
-                        </tr>
+                    <i class="bi bi-arrow-right quick-link-arrow"></i>
 
-                    </thead>
-
-                    <tbody>
-
-                        @if (Model.WaitingTickets.Any())
-                        {
-                            foreach (var ticket in Model.WaitingTickets)
-                            {
-                                <tr>
-
-                                    <td class="fw-bold">
-                                        @ticket.TicketNumber
-                                    </td>
-
-                                    <td>
-                                        @ticket.Department?.Name
-                                    </td>
-
-                                    <td>
-                                        @ticket.CreatedAt.ToString("hh:mm tt")
-                                    </td>
-
-                                    <td>
-                                        <span class="badge-waiting">
-                                            Waiting
-                                        </span>
-                                    </td>
-
-                                </tr>
-                            }
-                        }
-                        else
-                        {
-                            <tr>
-                                <td colspan="4">
-
-                                    <div class="empty-state">
-
-                                        <i class="bi bi-people"></i>
-
-                                        <h6>No Waiting Customers</h6>
-
-                                        <p class="mb-0">
-                                            Your queue is currently empty.
-                                        </p>
-
-                                    </div>
-
-                                </td>
-                            </tr>
-                        }
-
-                    </tbody>
-
-                </table>
+                </a>
 
             </div>
 

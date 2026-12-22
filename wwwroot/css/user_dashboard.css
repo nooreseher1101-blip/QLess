@@ -1,27 +1,54 @@
 ﻿/* DASHBOARD CONTENT */
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.main-content {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+}
 
 .dashboard-content {
-    padding: 30px 35px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 28px 32px;
+    box-sizing: border-box;
+    overflow-x: hidden;
 }
+
+    .dashboard-content * {
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+
+/* WELCOME SECTION */
 
 .welcome-section {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 28px;
+    gap: 16px;
+    margin: 4px 0 30px;
+    padding: 22px 24px;
+    border-radius: 12px;
 }
 
     .welcome-section h3 {
         font-size: 23px;
         font-weight: 800;
         color: var(--dark-navy);
-        margin-bottom: 7px;
+        margin: 0 0 9px;
+        line-height: 1.4;
     }
 
     .welcome-section p {
         color: var(--text-muted);
         font-size: 13px;
         margin: 0;
+        line-height: 1.6;
     }
 
 .welcome-badge {
@@ -32,6 +59,7 @@
     color: var(--secondary-blue);
     font-size: 12px;
     font-weight: 600;
+    flex-shrink: 0;
 }
 
 /* SECTION HEADING */
@@ -40,6 +68,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     margin-bottom: 17px;
 }
 
@@ -83,6 +112,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     position: relative;
     z-index: 1;
 }
@@ -117,11 +147,13 @@
     margin-top: 3px;
     position: relative;
     z-index: 1;
+    overflow-wrap: anywhere;
 }
 
 .token-details {
     display: flex;
     gap: 35px;
+    flex-wrap: wrap;
     margin-top: 25px;
     padding-top: 20px;
     border-top: 1px solid rgba(255,255,255,0.2);
@@ -151,6 +183,7 @@
     .token-progress p {
         display: flex;
         justify-content: space-between;
+        gap: 10px;
         font-size: 10px;
         color: #D5E2EF;
         margin-bottom: 8px;
@@ -291,6 +324,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     padding-top: 12px;
     border-top: 1px solid #EDF0F4;
 }
@@ -329,12 +363,14 @@
     border-radius: 12px;
     padding: 22px;
     height: 100%;
+    min-width: 0;
 }
 
 .card-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     margin-bottom: 20px;
 }
 
@@ -356,7 +392,9 @@
 
 .table {
     vertical-align: middle;
-    min-width: 520px;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 0;
 }
 
     .table thead th {
@@ -374,6 +412,7 @@
         font-size: 11px;
         color: var(--text-dark);
         border-bottom: 1px solid #EDF0F4;
+        overflow-wrap: anywhere;
     }
 
     .table tbody tr:last-child td {
@@ -413,6 +452,7 @@
 .quick-link {
     display: flex;
     align-items: center;
+    gap: 10px;
     padding: 13px;
     border: 1px solid #E8ECF1;
     background: #F8F9FB;
@@ -431,6 +471,7 @@
 .quick-link-icon {
     width: 36px;
     height: 36px;
+    flex-shrink: 0;
     background: #EAF0F7;
     color: var(--primary-navy);
     border-radius: 8px;
@@ -438,7 +479,6 @@
     align-items: center;
     justify-content: center;
     font-size: 17px;
-    margin-right: 12px;
 }
 
 .quick-link span {
@@ -454,15 +494,27 @@
 
 /* RESPONSIVE DASHBOARD */
 
+@media (max-width: 768px) {
+    .dashboard-content {
+        padding: 22px 18px;
+    }
+
+    .welcome-section {
+        padding: 20px;
+    }
+}
+
 @media (max-width: 576px) {
     .dashboard-content {
-        padding: 22px 15px;
+        padding: 18px 14px;
     }
 
     .welcome-section {
         flex-direction: column;
         align-items: flex-start;
         gap: 13px;
+        padding: 18px;
+        margin-bottom: 24px;
     }
 
         .welcome-section h3 {
@@ -471,10 +523,15 @@
 
     .token-details {
         gap: 20px;
-        flex-wrap: wrap;
     }
 
     .active-token-card {
         padding: 20px;
     }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 }
+

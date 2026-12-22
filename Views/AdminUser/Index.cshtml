@@ -5,98 +5,462 @@
     ViewData["Title"] = "Users Management";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 
+    var users = Model?.ToList() ?? new List<IdentityUser>();
     var userRoles = ViewBag.UserRoles as Dictionary<string, IList<string>>;
+
+    var totalUsers = users.Count;
+    var confirmedUsers = users.Count(u => u.EmailConfirmed);
+    var pendingUsers = totalUsers - confirmedUsers;
+    var staffUsers = users.Count(u =>
+        userRoles != null &&
+        userRoles.ContainsKey(u.Id) &&
+        userRoles[u.Id].Contains("Staff"));
 }
 
-<div class="container-fluid py-4">
+<style>
+    .users-page {
+        padding: 28px 32px;
+        min-height: 100vh;
+        background: #EDF2F7;
+        font-family: 'Inter', sans-serif;
+    }
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    .users-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+        .users-header h2 {
+            color: #0B1F33;
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -.5px;
+            margin: 0 0 6px;
+        }
+
+        .users-header p {
+            color: #718096;
+            font-size: 13px;
+            margin: 0;
+        }
+
+    .users-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 24px;
+    }
+
+    .summary-card {
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        box-shadow: 0 2px 8px rgba(15, 35, 60, .035);
+    }
+
+    .summary-icon {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: 19px;
+    }
+
+    .icon-total {
+        background: #E8EFF8;
+        color: #17365D;
+    }
+
+    .icon-confirmed {
+        background: #E5F5ED;
+        color: #198754;
+    }
+
+    .icon-pending {
+        background: #FFF4E5;
+        color: #C17A20;
+    }
+
+    .icon-staff {
+        background: #F1ECFF;
+        color: #7450B5;
+    }
+
+    .summary-label {
+        font-size: 11px;
+        color: #718096;
+        margin-bottom: 4px;
+    }
+
+    .summary-value {
+        color: #0B1F33;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .users-panel {
+        background: #fff;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(15, 35, 60, .04);
+    }
+
+    .panel-heading {
+        padding: 19px 22px;
+        border-bottom: 1px solid #EAEFF4;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .panel-heading h5 {
+            color: #0B1F33;
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+    .record-count {
+        background: #E8EFF8;
+        color: #17365D;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .users-table {
+        margin: 0;
+        min-width: 750px;
+    }
+
+        .users-table thead th {
+            background: #F6F8FB;
+            color: #64748B;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            padding: 15px 20px;
+            border-bottom: 1px solid #E8EDF3;
+            white-space: nowrap;
+        }
+
+        .users-table tbody td {
+            padding: 15px 20px;
+            font-size: 13px;
+            color: #475569;
+            border-bottom: 1px solid #F0F3F7;
+            vertical-align: middle;
+        }
+
+        .users-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .users-table tbody tr:hover {
+            background: #F8FAFC;
+        }
+
+    .user-number {
+        color: #94A3B8;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .user-email {
+        color: #0B1F33;
+        font-weight: 600;
+    }
+
+    .user-phone {
+        color: #64748B;
+    }
+
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 650;
+        margin: 2px 3px 2px 0;
+    }
+
+    .role-admin {
+        background: #FFF0F0;
+        color: #C03939;
+    }
+
+    .role-staff {
+        background: #EDF4FC;
+        color: #24558A;
+    }
+
+    .role-user {
+        background: #F1F3F5;
+        color: #64748B;
+    }
+
+    .role-other {
+        background: #F1ECFF;
+        color: #7450B5;
+    }
+
+    .verification-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .verification-confirmed {
+        background: #E8F7EE;
+        color: #16804A;
+    }
+
+    .verification-pending {
+        background: #FFF4E5;
+        color: #B7791F;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 55px 20px;
+    }
+
+        .empty-state i {
+            display: block;
+            color: #A0AEC0;
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state strong {
+            display: block;
+            color: #334155;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .empty-state span {
+            color: #94A3B8;
+            font-size: 12px;
+        }
+
+    @@media (max-width: 1000px) {
+        .users-summary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .users-page {
+            padding: 20px 15px;
+        }
+
+        .users-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .panel-heading {
+            padding: 16px;
+        }
+    }
+</style>
+
+<div class="users-page">
+
+    <!-- Page Header -->
+    <div class="users-header">
         <div>
-            <h2 class="fw-bold">Users Management</h2>
-            <p class="text-muted">View and manage registered users.</p>
+            <h2>Users Management</h2>
+            <p>Review registered accounts, assigned roles and email verification status.</p>
         </div>
-
-        <span class="badge bg-primary fs-6">
-            Total Users: @Model.Count()
-        </span>
     </div>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-3">
-            <h5 class="mb-0">Registered Users</h5>
+    <!-- Summary Cards -->
+    <div class="users-summary">
+
+        <div class="summary-card">
+            <div class="summary-icon icon-total">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+                <div class="summary-label">Total Accounts</div>
+                <div class="summary-value">@totalUsers</div>
+            </div>
         </div>
 
-        <div class="card-body">
-            @if (Model.Any())
+        <div class="summary-card">
+            <div class="summary-icon icon-confirmed">
+                <i class="bi bi-patch-check-fill"></i>
+            </div>
+            <div>
+                <div class="summary-label">Email Confirmed</div>
+                <div class="summary-value">@confirmedUsers</div>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon icon-pending">
+                <i class="bi bi-envelope-exclamation-fill"></i>
+            </div>
+            <div>
+                <div class="summary-label">Pending Verification</div>
+                <div class="summary-value">@pendingUsers</div>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon icon-staff">
+                <i class="bi bi-person-badge-fill"></i>
+            </div>
+            <div>
+                <div class="summary-label">Staff Accounts</div>
+                <div class="summary-value">@staffUsers</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Registered Users Table -->
+    <div class="users-panel">
+
+        <div class="panel-heading">
+            <h5>
+                <i class="bi bi-person-lines-fill me-2"></i>
+                Registered Users
+            </h5>
+
+            <span class="record-count">@totalUsers Records</span>
+        </div>
+
+        <div class="table-responsive">
+
+            @if (users.Any())
             {
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
+                <table class="table users-table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th style="width: 65px;">#</th>
+                            <th>Email Address</th>
+                            <th>Phone Number</th>
+                            <th>Assigned Roles</th>
+                            <th>Email Verification</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @{
+                            int count = 1;
+                        }
+
+                        @foreach (var user in users)
+                        {
+                            var roles = userRoles != null &&
+                            userRoles.ContainsKey(user.Id)
+                            ? userRoles[user.Id]
+                            : new List<string>();
+
                             <tr>
-                                <th>#</th>
-                                <th>Email</th>
-                                <th>Phone Number</th>
-                                <th>Roles</th>
-                                <th>Email Confirmed</th>
+
+                                <td>
+                                    <span class="user-number">@count.ToString("D2")</span>
+                                </td>
+
+                                <td>
+                                    <span class="user-email">@user.Email</span>
+                                </td>
+
+                                <td>
+                                    <span class="user-phone">
+                                        @(string.IsNullOrWhiteSpace(user.PhoneNumber)
+                                            ? "Not provided"
+                                            : user.PhoneNumber)
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (roles.Any())
+                                    {
+                                        foreach (var role in roles)
+                                        {
+                                            var roleClass = role == "Admin"
+                                            ? "role-admin"
+                                            : role == "Staff"
+                                            ? "role-staff"
+                                            : role == "User"
+                                            ? "role-user"
+                                            : "role-other";
+
+                                            <span class="role-badge @roleClass">
+                                                @role
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No role assigned</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (user.EmailConfirmed)
+                                    {
+                                        <span class="verification-badge verification-confirmed">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Confirmed
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="verification-badge verification-pending">
+                                            <i class="bi bi-clock-fill"></i>
+                                            Pending
+                                        </span>
+                                    }
+                                </td>
+
                             </tr>
-                        </thead>
 
-                        <tbody>
-                            @{
-                                int count = 1;
-                            }
+                            count++;
+                        }
 
-                            @foreach (var user in Model)
-                            {
-                                var roles = userRoles != null &&
-                                userRoles.ContainsKey(user.Id)
-                                ? userRoles[user.Id]
-                                : new List<string>();
+                    </tbody>
 
-                                <tr>
-                                    <td>@count</td>
-                                    <td>@user.Email</td>
-                                    <td>@(user.PhoneNumber ?? "Not provided")</td>
-                                    <td>
-                                        @if (roles.Any())
-                                        {
-                                            foreach (var role in roles)
-                                            {
-                                                <span class="badge bg-info text-dark me-1">
-                                                    @role
-                                                </span>
-                                            }
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted">No role</span>
-                                        }
-                                    </td>
-                                    <td>
-                                        @if (user.EmailConfirmed)
-                                        {
-                                            <span class="badge bg-success">Confirmed</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-warning text-dark">Pending</span>
-                                        }
-                                    </td>
-                                </tr>
-
-                                count++;
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                </table>
             }
             else
             {
-                <div class="text-center py-5">
-                    <h5>No users found</h5>
-                    <p class="text-muted">Registered users will appear here.</p>
+                <div class="empty-state">
+                    <i class="bi bi-people"></i>
+                    <strong>No registered users found</strong>
+                    <span>Newly registered accounts will appear here.</span>
                 </div>
             }
+
         </div>
+
     </div>
+
 </div>

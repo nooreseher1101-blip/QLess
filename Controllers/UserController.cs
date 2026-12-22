@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -19,17 +20,23 @@ namespace QLessProject.Controllers
         private readonly IRepository<QueueTicket> _ticketRepository;
         private readonly IMemoryCache _cache;
         private readonly IHubContext<QueueHub> _hubContext;
+        private readonly UserManager<IdentityUser> _userManager;
+        private readonly SignInManager<IdentityUser> _signInManager;
 
         public UserController(
             ApplicationDbContext context,
             IRepository<QueueTicket> ticketRepository,
             IMemoryCache cache,
-            IHubContext<QueueHub> hubContext)
+            IHubContext<QueueHub> hubContext,
+            UserManager<IdentityUser> userManager,
+            SignInManager<IdentityUser> signInManager)
         {
             _context = context;
             _ticketRepository = ticketRepository;
             _cache = cache;
             _hubContext = hubContext;
+            _userManager = userManager;
+            _signInManager = signInManager;
         }
 
         // Get cached active departments
@@ -306,6 +313,103 @@ namespace QLessProject.Controllers
                 .ToListAsync();
 
             return View(tickets);
+        }
+
+        // My Profile - Display Information
+        [HttpGet]
+        public async Task<IActionResult> MyProfile()
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+                return Challenge();
+
+            var claims = await _userManager.GetClaimsAsync(user);
+
+            var fullName = claims
+                .FirstOrDefault(c => c.Type == "FullName")?.Value ?? "";
+
+            var model = new UserProfileViewModel
+            {
+                FullName = fullName,
+                Email = user.Email ?? "",
+                PhoneNumber = user.PhoneNumber ?? "",
+                Role = "User"
+            };
+
+            return View(model);
+        }
+
+        // Edit Profile - Save Changes
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditProfile(
+            UserProfileViewModel model)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+                return Challenge();
+
+            // Email and Role cannot be changed here
+            model.Email = user.Email ?? "";
+            model.Role = "User";
+
+            if (!ModelState.IsValid)
+                return View("MyProfile", model);
+
+            // Update Full Name Claim
+            var claims = await _userManager.GetClaimsAsync(user);
+
+            var existingClaim = claims
+                .FirstOrDefault(c => c.Type == "FullName");
+
+            IdentityResult claimResult;
+
+            if (existingClaim != null)
+            {
+                claimResult = await _userManager.ReplaceClaimAsync(
+                    user,
+                    existingClaim,
+                    new Claim("FullName", model.FullName.Trim()));
+            }
+            else
+            {
+                claimResult = await _userManager.AddClaimAsync(
+                    user,
+                    new Claim("FullName", model.FullName.Trim()));
+            }
+
+            if (!claimResult.Succeeded)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Unable to update Full Name.");
+
+                return View("MyProfile", model);
+            }
+
+            // Update Phone Number
+            var phoneResult = await _userManager.SetPhoneNumberAsync(
+                user,
+                model.PhoneNumber.Trim());
+
+            if (!phoneResult.Succeeded)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Unable to update Phone Number.");
+
+                return View("MyProfile", model);
+            }
+
+            // Refresh current login claims
+            await _signInManager.RefreshSignInAsync(user);
+
+            TempData["Success"] =
+                "Profile updated successfully.";
+
+            return RedirectToAction(nameof(MyProfile));
         }
     }
 }
